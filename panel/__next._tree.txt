@@ -1,0 +1,10 @@
+:HL["/Jam-Life/_next/static/chunks/41iwpli5pr7ls.css","style"]
+:HL["/Jam-Life/_next/static/chunks/1g1dt209p36sn.css","style"]
+:HL["/Jam-Life/_next/static/chunks/31563db45hvm0.css","style"]
+:HC["/",""]
+:HL["/Jam-Life/fonts/Vazirmatn-400.woff2","font",{"crossOrigin":"anonymous","type":"font/woff2"}]
+:HL["/Jam-Life/fonts/Vazirmatn-600.woff2","font",{"crossOrigin":"anonymous","type":"font/woff2"}]
+:HL["/Jam-Life/fonts/Vazirmatn-800.woff2","font",{"crossOrigin":"anonymous","type":"font/woff2"}]
+2:[["children",{"s":"__PAGE__","h":160}]]
+1:[["children",{"s":"panel","h":96,"c":"$Q2"}]]
+0:{"b":"KaRH-fJ7r-fkugscjYVNL","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
