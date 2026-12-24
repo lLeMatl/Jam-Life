@@ -18,7 +18,7 @@ function buildDemoBoard(): Board {
           ? p.image
           : p.image
             ? `/media/${p.image}.webp`
-            : "/media/bread.webp",
+            : "/Jam-Life/media/bread.webp",
     })),
   );
   return { title: "منوی نمونهٔ جم‌لایف", theme: 0, items };

@@ -69,7 +69,7 @@ export default function GameFrame() {
     <iframe
       ref={frame}
       className="chop-frame"
-      src="/games/chub-shekan.html"
+      src="/Jam-Life/games/chub-shekan.html"
       title="بازی چوب‌شکن"
       sandbox="allow-scripts"
     />

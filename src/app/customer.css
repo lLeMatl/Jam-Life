@@ -68,7 +68,7 @@ html[data-theme="light"] body:has(.jl) {
   position: absolute;
   inset: 0 39% 0 0;
   border-radius: inherit;
-  background: url("/town.webp") left center/cover no-repeat;
+  background: url("/Jam-Life/town.webp") left center/cover no-repeat;
   mask-image: linear-gradient(to right, black 48%, transparent 96%);
   pointer-events: none;
 }
@@ -405,7 +405,7 @@ html[data-theme="light"] body:has(.jl) {
   gap: 18px;
 }
 .jl-profile .app-profile-account:before {
-  background-image: url("/media/jam-town.webp");
+  background-image: url("/Jam-Life/media/jam-town.webp");
   right: 44%;
 }
 .jl-profile .app-profile-account > * {

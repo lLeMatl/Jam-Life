@@ -19,8 +19,8 @@ export const metadata: Metadata = {
   title: "جم لایف | بازار محلی و سرگرمی شهر جم",
   description:
     "خرید محلی و کشف کسب‌وکارهای جم، همراه با باشگاه، بازی‌ها، منوی دیجیتال، پنل کسب‌وکار و تجربه‌های اجتماعی جم لایف.",
-  manifest: "/manifest.json",
-  icons: { icon: "/favicon.svg", apple: "/icon-192.png" },
+  manifest: "/Jam-Life/manifest.json",
+  icons: { icon: "/Jam-Life/favicon.svg", apple: "/Jam-Life/icon-192.png" },
 };
 export const viewport: Viewport = {
   width: "device-width",
@@ -36,10 +36,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="fa" dir="rtl" data-theme="light" className="ui6" suppressHydrationWarning>
       <head>
-        <link rel="preload" href="/fonts/Vazirmatn-400.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
-        <link rel="preload" href="/fonts/Vazirmatn-600.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
-        <link rel="preload" href="/fonts/Vazirmatn-800.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
-        <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+        <link rel="preload" href="/Jam-Life/fonts/Vazirmatn-400.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+        <link rel="preload" href="/Jam-Life/fonts/Vazirmatn-600.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+        <link rel="preload" href="/Jam-Life/fonts/Vazirmatn-800.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+        <link rel="icon" href="/Jam-Life/favicon.svg" type="image/svg+xml" />
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
       <body>

@@ -21,7 +21,7 @@ export default async function MapPage() {
   if (!stores)
     return (
       <div className="city-width compare">
-        اتصال به فهرست کسب‌وکارها برقرار نشد. <a href="/map">تلاش مجدد</a>
+        اتصال به فهرست کسب‌وکارها برقرار نشد. <a href="/Jam-Life/map">تلاش مجدد</a>
       </div>
     );
   return (

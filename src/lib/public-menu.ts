@@ -28,8 +28,10 @@ const API_INTERNAL_URL = (process.env.API_INTERNAL_URL || "http://localhost:8000
 
 export function mediaSrc(url: string | null | undefined): string | undefined {
   if (!url) return undefined;
+  // مسیرهای API به شکل /media/<file> می‌آیند؛ در استاتیک همان فایل از
+  // public/media سرو می‌شود (بدون پروکسی).
   const index = url.indexOf("/media/");
-  if (index >= 0) return `/api/media-proxy/${url.slice(index + "/media/".length)}`;
+  if (index >= 0) return url.slice(index);
   return /^https?:\/\//.test(url) ? url : undefined;
 }
 

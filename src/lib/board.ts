@@ -33,5 +33,5 @@ export const library: Record<string, string> = {
 };
 export function suggest(name: string) {
   const found = Object.entries(library).find(([r]) => new RegExp(r).test(name));
-  return found ? `/media/${found[1]}.webp` : "";
+  return found ? `/Jam-Life/media/${found[1]}.webp` : "";
 }

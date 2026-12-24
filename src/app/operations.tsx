@@ -372,7 +372,7 @@ export function Rewards() {
           <span className="rewards-eyebrow"><Sparkles size={15} aria-hidden="true" /> دنیای بازی و پاداش جم</span>
           <h2>بازی کن، سکه جمع کن</h2>
           <p>چالش روزانه‌ات را کامل کن، موجودی سکه‌هایت را ببین و فرصت‌های خریدت را دنبال کن.</p>
-          <a className="rewards-more-games" href="/play">بازی‌های بیشتر در جم‌پلی <ArrowLeft size={16} aria-hidden="true" /></a>
+          <a className="rewards-more-games" href="/Jam-Life/play">بازی‌های بیشتر در جم‌پلی <ArrowLeft size={16} aria-hidden="true" /></a>
         </div>
         <div className="rewards-balance-card">
           <span><Coins size={16} aria-hidden="true" /> موجودی کیف پول</span>

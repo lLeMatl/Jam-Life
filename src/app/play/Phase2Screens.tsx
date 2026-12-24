@@ -391,7 +391,7 @@ export function ProfileScreen({
 
       <section className="card">
         <div className="jg-profile">
-          <img src="/jamplay/art-hero.webp" alt="" />
+          <img src="/Jam-Life/jamplay/art-hero.webp" alt="" />
           <div style={{ flex: 1, minWidth: 0 }}>
             <h2>{profile.display_name}</h2>
             <p>

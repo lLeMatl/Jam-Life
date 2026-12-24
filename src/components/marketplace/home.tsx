@@ -354,7 +354,7 @@ function JamPlayBanner() {
   },[]);
   const league=cups===null?null:leagueProgress(cups);
   return <Link className="market-game" href="/play?from=%2F">
-    <img src="/jamplay/art-th.webp" alt="" width="92" height="92" loading="lazy"/>
+    <img src="/Jam-Life/jamplay/art-th.webp" alt="" width="92" height="92" loading="lazy"/>
     <div><strong><Gamepad2 size={21}/> جم‌پلی</strong>
       <span>{cups===null?'پایگاه بساز و وارد آرنا شو':<><Trophy size={16}/> {fa(cups)} کاپ · لیگ {league?.name}</>}</span>
       {league && <div className="league-meter">

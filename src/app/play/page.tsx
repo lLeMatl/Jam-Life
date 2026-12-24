@@ -21,7 +21,7 @@ export default function PlayPage() {
   return (
     <section className="local-play">
       <MarketBridge onClassic={()=>setClassic(true)} />
-      <iframe title="جم‌پلی" src={`/cityplay/index.html?v=${cityPlayVersion}`} allowFullScreen />
+      <iframe title="جم‌پلی" src={`/Jam-Life/cityplay/index.html?v=${cityPlayVersion}`} allowFullScreen />
     </section>
   );
 }

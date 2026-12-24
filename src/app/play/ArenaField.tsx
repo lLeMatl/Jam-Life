@@ -47,7 +47,7 @@ function drawUnitArt(
   team: number,
 ) {
   const art = UNIT_ART[key] || key;
-  const picture = image(`/jamplay/unit-${art}.webp`);
+  const picture = image(`/Jam-Life/jamplay/unit-${art}.webp`);
   ctx.save();
   ctx.beginPath();
   ctx.arc(x, y, size * 0.62, 0, Math.PI * 2);
@@ -202,7 +202,7 @@ export default function ArenaField({
         const key = tower.king ? "th" : tower.x < 300 ? "tw1" : "tw2";
         const level = tower.team === 0 ? buildingsRef.current.find((item) => item.key === key)?.level ?? 1 : 1;
         const src = hp <= 0
-          ? `/jamplay/buildings/assets/combat/${tower.king ? "rubble-ruler-hall" : "rubble-watchtower"}.webp`
+          ? `/Jam-Life/jamplay/buildings/assets/combat/${tower.king ? "rubble-ruler-hall" : "rubble-watchtower"}.webp`
           : buildingArt(type, level);
         const picture = image(src);
         if (picture.complete && picture.naturalWidth > 0) {

@@ -416,7 +416,7 @@ export default function Page() {
               {index === 9 ? (
                 <LayoutGrid size={24} aria-hidden="true" />
               ) : (
-                <img alt="" src={`/cat${index}.webp`} loading="lazy" />
+                <img alt="" src={`/Jam-Life/cat${index}.webp`} loading="lazy" />
               )}
             </span>
             <span className="category-copy">
@@ -473,7 +473,7 @@ export default function Page() {
     return (
       <article key={s.id} className="card">
         <button className="photo" onClick={() => store(s)}>
-          <img alt="" src={p?.img || `/cat${Math.min(s.cat, 8)}.webp`} />
+          <img alt="" src={p?.img || `/Jam-Life/cat${Math.min(s.cat, 8)}.webp`} />
         </button>
         {favorite(s.id)}
         <div className="body">
@@ -855,7 +855,7 @@ export default function Page() {
             <section className="hero" aria-label="پیشنهادهای جم لایف">
               <img
                 className="scene"
-                src={["/express.webp", "/media/jam-life-market.webp", "/media/jam-life-hero.webp"][slide]} fetchPriority="high"
+                src={["/Jam-Life/express.webp", "/Jam-Life/media/jam-life-market.webp", "/Jam-Life/media/jam-life-hero.webp"][slide]} fetchPriority="high"
                 alt=""
               />
               <div className="copy" aria-live="polite">
@@ -886,7 +886,7 @@ export default function Page() {
             </section>
             <section className="quickLinks" aria-label="دسته‌بندی‌ها">
               {cats.map((name,i) => <button key={name} onClick={()=>{if(i===9){go("cats");return;} go("browse"); F({...defaults,cat:i});}}>
-                <span style={{backgroundColor:categoryTints[i]}}>{i===9 ? <LayoutGrid size={32}/> : <img src={`/cat${i}.webp`} alt=""/>}</span>
+                <span style={{backgroundColor:categoryTints[i]}}>{i===9 ? <LayoutGrid size={32}/> : <img src={`/Jam-Life/cat${i}.webp`} alt=""/>}</span>
                 {i===9 ? "همه دسته‌ها" : name}
               </button>)}
             </section>
@@ -1249,32 +1249,32 @@ export default function Page() {
               <h2 id="ecosystem-title">بیشتر در دنیای جم‌لایف</h2>
               <p>سرگرمی، ارتباط و ابزارهای رشد کسب‌وکار؛ در تجربه‌ای یکپارچه برای شهر جم.</p>
             </div>
-            <a className="ecosystem-cta" href="/business">
+            <a className="ecosystem-cta" href="/Jam-Life/business">
               ویژهٔ کسب‌وکارها <ArrowLeft size={17} aria-hidden="true" />
             </a>
           </div>
           <div className="ecosystem-grid">
-            <a className="ecosystem-card" href="/play">
+            <a className="ecosystem-card" href="/Jam-Life/play">
               <span className="ecosystem-icon ecosystem-icon--play"><Gamepad2 aria-hidden="true" /></span>
               <span className="ecosystem-card-copy"><small className="ecosystem-label">سرگرمی</small><strong>بازی‌های جم</strong><small>چالش و رقابت با دوستان</small></span>
               <span className="ecosystem-card-more">ورود <ArrowUpLeft size={16} aria-hidden="true" /></span>
             </a>
-            <a className="ecosystem-card" href="/club">
+            <a className="ecosystem-card" href="/Jam-Life/club">
               <span className="ecosystem-icon ecosystem-icon--club"><Trophy aria-hidden="true" /></span>
               <span className="ecosystem-card-copy"><small className="ecosystem-label">جامعهٔ محلی</small><strong>باشگاه جم</strong><small>پروفایل و تجربه‌های اجتماعی</small></span>
               <span className="ecosystem-card-more">ورود <ArrowUpLeft size={16} aria-hidden="true" /></span>
             </a>
-            <a className="ecosystem-card" href="/studio">
+            <a className="ecosystem-card" href="/Jam-Life/studio">
               <span className="ecosystem-icon ecosystem-icon--studio"><QrCode aria-hidden="true" /></span>
               <span className="ecosystem-card-copy"><small className="ecosystem-label">ابزار دیجیتال</small><strong>استودیوی منو</strong><small>منوی دیجیتال و QR اختصاصی</small></span>
               <span className="ecosystem-card-more">ورود <ArrowUpLeft size={16} aria-hidden="true" /></span>
             </a>
-            <a className="ecosystem-card" href="/subscriptions">
+            <a className="ecosystem-card" href="/Jam-Life/subscriptions">
               <span className="ecosystem-icon ecosystem-icon--plans"><Sparkles aria-hidden="true" /></span>
               <span className="ecosystem-card-copy"><small className="ecosystem-label">امکانات ویژه</small><strong>اشتراک‌ها</strong><small>راهکارهای بیشتر برای کسب‌وکار</small></span>
               <span className="ecosystem-card-more">مشاهده <ArrowUpLeft size={16} aria-hidden="true" /></span>
             </a>
-            <a className="ecosystem-card" href="/business">
+            <a className="ecosystem-card" href="/Jam-Life/business">
               <span className="ecosystem-icon ecosystem-icon--business"><Store aria-hidden="true" /></span>
               <span className="ecosystem-card-copy"><small className="ecosystem-label">رشد کسب‌وکار</small><strong>مرکز کسب‌وکار</strong><small>مدیریت فروشگاه و ابزارهای رشد</small></span>
               <span className="ecosystem-card-more">ورود <ArrowUpLeft size={16} aria-hidden="true" /></span>
@@ -1286,7 +1286,7 @@ export default function Page() {
           <span>
             ویترین‌های «نمونه» و تصاویر آن‌ها نمایشی‌اند و فروش واقعی ندارند.
           </span>
-          {process.env.NEXT_PUBLIC_SHOW_DOWNLOAD === "true" && <a className="link" href="/Jam-Life-Pro.zip" download><Download size={18}/> دانلود فایل پروژه</a>}
+          {process.env.NEXT_PUBLIC_SHOW_DOWNLOAD === "true" && <a className="link" href="/Jam-Life/Jam-Life-Pro.zip" download><Download size={18}/> دانلود فایل پروژه</a>}
           <button className="link" onClick={() => go("merchant")}>
             پنل کسب‌وکار
           </button>

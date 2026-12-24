@@ -3,9 +3,9 @@
 @import "@fontsource-variable/nunito";
 @config "../tailwind.config.ts";
 
-@font-face{font-family:Vazirmatn;src:url('/fonts/Vazirmatn-400.woff2') format('woff2');font-style:normal;font-weight:400;font-display:swap}
-@font-face{font-family:Vazirmatn;src:url('/fonts/Vazirmatn-600.woff2') format('woff2');font-style:normal;font-weight:600;font-display:swap}
-@font-face{font-family:Vazirmatn;src:url('/fonts/Vazirmatn-800.woff2') format('woff2');font-style:normal;font-weight:800;font-display:swap}
+@font-face{font-family:Vazirmatn;src:url('/Jam-Life/fonts/Vazirmatn-400.woff2') format('woff2');font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:Vazirmatn;src:url('/Jam-Life/fonts/Vazirmatn-600.woff2') format('woff2');font-style:normal;font-weight:600;font-display:swap}
+@font-face{font-family:Vazirmatn;src:url('/Jam-Life/fonts/Vazirmatn-800.woff2') format('woff2');font-style:normal;font-weight:800;font-display:swap}
 
 /* =========================================================
    جم لایف — استایل سراسری

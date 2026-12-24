@@ -29,7 +29,7 @@ export default function ProfilePage() {
 
   return (
     <div className="container app-profile jl jl-profile">
-      <link rel="preload" as="image" href="/media/jam-town.webp" />
+      <link rel="preload" as="image" href="/Jam-Life/media/jam-town.webp" />
       <div className="jl-heading app-profile-title">
         <h1>حساب من</h1>
         <p className="muted">سفارش‌ها، آدرس‌ها و ورود به بخش‌های جم لایف.</p>

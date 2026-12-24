@@ -252,7 +252,7 @@ function SearchScreen() {
     <div className="container mk-search jl jl-search">
       <div className="jl-banner">
       {/* The banner art is the page's LCP: start it with the HTML, not after CSS. */}
-      <link rel="preload" as="image" href="/town.webp" />
+      <link rel="preload" as="image" href="/Jam-Life/town.webp" />
       <div className="m-search-head">
         <h1>جست‌وجو در <em>بازار جم</em></h1>
         <p>از کباب و قهوه تا خرید روزانه، چی لازم داری؟</p>

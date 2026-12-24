@@ -35,10 +35,10 @@ const EVERYDAY: [string, string, string][] = [
 
 /* کارت‌های قصد خرید — مطابق nav.ux-intents مرجع */
 const INTENTS: { cls: string; cat: string; b: string; span: string; img: string }[] = [
-  { cls: "restaurant", cat: "restaurant", b: "غذا و نوشیدنی", span: "برای یک وعدهٔ دلچسب", img: "/media/grill.webp" },
-  { cls: "market", cat: "market", b: "سوپرمارکت", span: "خریدهای روزانه و محلی", img: "/media/produce.webp" },
-  { cls: "hyper", cat: "hyper", b: "هایپر و زنجیره‌ای", span: "افق کوروش، رفاه و بیشتر", img: "/media/retail-oil.webp" },
-  { cls: "services", cat: "services", b: "خدمات محلی", span: "کارها را به متخصص بسپار", img: "/media/laundry.webp" },
+  { cls: "restaurant", cat: "restaurant", b: "غذا و نوشیدنی", span: "برای یک وعدهٔ دلچسب", img: "/Jam-Life/media/grill.webp" },
+  { cls: "market", cat: "market", b: "سوپرمارکت", span: "خریدهای روزانه و محلی", img: "/Jam-Life/media/produce.webp" },
+  { cls: "hyper", cat: "hyper", b: "هایپر و زنجیره‌ای", span: "افق کوروش، رفاه و بیشتر", img: "/Jam-Life/media/retail-oil.webp" },
+  { cls: "services", cat: "services", b: "خدمات محلی", span: "کارها را به متخصص بسپار", img: "/Jam-Life/media/laundry.webp" },
 ];
 
 export function HomePage() {
@@ -270,7 +270,7 @@ export function HomePage() {
       <section className="v4-hero" aria-label="کشف جم">
         <div className="hero-main">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img decoding="async" src="/media/home.webp" alt="برگر تازه با سبزیجات" fetchPriority="high" />
+          <img decoding="async" src="/Jam-Life/media/home.webp" alt="برگر تازه با سبزیجات" fetchPriority="high" />
           <div className="hero-shade" />
           <div className="hero-copy">
             <span className="eyebrow">

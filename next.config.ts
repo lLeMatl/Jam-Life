@@ -7,6 +7,7 @@ const nextConfig: NextConfig = {
   agentRules: false,
   // Static export so the whole app can be hosted on GitHub Pages (no server).
   output: "export",
+  basePath: "/Jam-Life",
   // GitHub Pages serves directories as /path/ -> index.html.
   trailingSlash: true,
   images: {

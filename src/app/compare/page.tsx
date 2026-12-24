@@ -8,7 +8,7 @@ export default async function ComparePage() {
   if (!rows)
     return (
       <div className="compare city-width">
-        فهرست قیمت‌ها دریافت نشد. <a href="/compare">تلاش دوباره</a>
+        فهرست قیمت‌ها دریافت نشد. <a href="/Jam-Life/compare">تلاش دوباره</a>
       </div>
     );
   const offers = demo

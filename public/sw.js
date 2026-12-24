@@ -23,12 +23,12 @@ const VERSION = "v4";
 const MENUS_CACHE = `jam-menus-${VERSION}`;
 const STATIC_CACHE = `jam-static-${VERSION}`;
 const SHELL_CACHE = `jam-shell-${VERSION}`;
-const OFFLINE_URL = "/offline/";
+const OFFLINE_URL = "/Jam-Life/offline/";
 const MENU_MAX_AGE_MS = 24 * 60 * 60 * 1000;
 /* سقف تقریبی کش دارایی‌ها؛ هر بیلد فایل‌های هش‌دار تازه می‌سازد. */
 const STATIC_MAX_ENTRIES = 200;
 
-const SHELL_ASSETS = [OFFLINE_URL, "/manifest.json", "/icon-192.png", "/icon-512.png", "/favicon.svg"];
+const SHELL_ASSETS = [OFFLINE_URL, "/Jam-Life/manifest.json", "/Jam-Life/icon-192.png", "/Jam-Life/icon-512.png", "/Jam-Life/favicon.svg"];
 const STATIC_ASSET_RE = /\/_next\/static\/[^"'\s>]+?\.(?:js|css)/g;
 
 const offlineFallback = () =>
@@ -137,7 +137,7 @@ async function trimCache(cacheName, maxEntries) {
 }
 
 const isStaticAsset = (url) =>
-  url.pathname.startsWith("/_next/static/") || url.pathname === "/favicon.svg" || url.pathname.startsWith("/icon-");
+  url.pathname.startsWith("/_next/static/") || url.pathname === "/Jam-Life/favicon.svg" || url.pathname.startsWith("/icon-");
 const isMedia = (url) => url.pathname.startsWith("/media/") || url.pathname.startsWith("/api/media-proxy/");
 const isMenuPage = (url) => url.pathname.startsWith("/m/");
 /* فقط منوی عمومی؛ هیچ API خصوصی مجاز به کش نیست */

@@ -272,7 +272,7 @@ export default function SiegeField({
         const { x, y } = iso(gx, gy);
         const hp = before ? lerp(before.hp, unit.hp, alpha) : unit.hp;
         const size = unit.k === "golem" ? 30 : 24;
-        const picture = image(`/jamplay/unit-${UNIT_ART[unit.k] || unit.k}.webp`);
+        const picture = image(`/Jam-Life/jamplay/unit-${UNIT_ART[unit.k] || unit.k}.webp`);
         ctx.save();
         ctx.beginPath();
         ctx.arc(x, y, size * 0.55, 0, Math.PI * 2);

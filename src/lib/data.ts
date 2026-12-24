@@ -108,19 +108,19 @@ export const COVERS: Record<string, string> = {
 
 /* ---------- عکس‌ها (دارایی‌های استخراج‌شده از مرجع) ---------- */
 export const MEDIA: Record<string, string> = {
-  ghormeh: "/media/ghormeh.webp", pizza: "/media/pizza.webp", home: "/media/home.webp",
-  burger: "/media/burger.webp", pastry: "/media/pastry.webp", icecream: "/media/icecream.webp",
-  salad: "/media/salad.webp", soup: "/media/soup.webp", bread: "/media/bread.webp",
-  produce: "/media/produce.webp", coffee: "/media/coffee.webp", grill: "/media/grill.webp",
-  fashion: "/media/fashion.webp", laundry: "/media/laundry.webp", cake: "/media/cake.webp",
-  tea: "/media/tea.webp", chicken: "/media/chicken.webp", juice: "/media/juice.webp",
-  rice: "/media/rice.webp",
+  ghormeh: "/Jam-Life/media/ghormeh.webp", pizza: "/Jam-Life/media/pizza.webp", home: "/Jam-Life/media/home.webp",
+  burger: "/Jam-Life/media/burger.webp", pastry: "/Jam-Life/media/pastry.webp", icecream: "/Jam-Life/media/icecream.webp",
+  salad: "/Jam-Life/media/salad.webp", soup: "/Jam-Life/media/soup.webp", bread: "/Jam-Life/media/bread.webp",
+  produce: "/Jam-Life/media/produce.webp", coffee: "/Jam-Life/media/coffee.webp", grill: "/Jam-Life/media/grill.webp",
+  fashion: "/Jam-Life/media/fashion.webp", laundry: "/Jam-Life/media/laundry.webp", cake: "/Jam-Life/media/cake.webp",
+  tea: "/Jam-Life/media/tea.webp", chicken: "/Jam-Life/media/chicken.webp", juice: "/Jam-Life/media/juice.webp",
+  rice: "/Jam-Life/media/rice.webp",
 };
 export const RETAIL_MEDIA: Record<string, string> = {
-  milk: "/media/retail-milk.webp", yogurt: "/media/retail-yogurt.webp", oil: "/media/retail-oil.webp",
-  rice: "/media/retail-rice.webp", pasta: "/media/retail-pasta.webp", eggs: "/media/retail-eggs.webp",
-  water: "/media/retail-water.webp", tea: "/media/retail-tea.webp", detergent: "/media/retail-detergent.webp",
-  tissue: "/media/retail-tissue.webp", biscuit: "/media/retail-biscuit.webp", apples: "/media/retail-apples.webp",
+  milk: "/Jam-Life/media/retail-milk.webp", yogurt: "/Jam-Life/media/retail-yogurt.webp", oil: "/Jam-Life/media/retail-oil.webp",
+  rice: "/Jam-Life/media/retail-rice.webp", pasta: "/Jam-Life/media/retail-pasta.webp", eggs: "/Jam-Life/media/retail-eggs.webp",
+  water: "/Jam-Life/media/retail-water.webp", tea: "/Jam-Life/media/retail-tea.webp", detergent: "/Jam-Life/media/retail-detergent.webp",
+  tissue: "/Jam-Life/media/retail-tissue.webp", biscuit: "/Jam-Life/media/retail-biscuit.webp", apples: "/Jam-Life/media/retail-apples.webp",
 };
 
 export const STORE_PHOTOS: Record<string, string> = {
@@ -554,7 +554,7 @@ export const discPct = (p: Product) => (p.old && p.old > p.price ? Math.round((1
 /** انتخاب عکس محصول — فقط عکس خود محصول یا عکس هم‌نوع وابسته به دستهٔ همان فروشگاه.
     عکسی از یک دستهٔ نامرتبط به محصول داده نمی‌شود؛ در نبود عکس، نشان برند/حرف اول می‌آید. */
 export function productPhoto(p: Product, sid?: string): string | null {
-  if (p.image && (p.image.startsWith("/media/") || p.image.startsWith("/api/media-proxy/") || /^https?:\/\//.test(p.image))) return p.image;
+  if (p.image && (p.image.startsWith("/Jam-Life/media/") || p.image.startsWith("/api/media-proxy/") || /^https?:\/\//.test(p.image))) return p.image;
   const n = p.name || "";
   const store = sid ? STORES.find((item) => item.id === sid) : productById(p.id)?.store;
   /* فروشگاه ناشناخته (مثلاً فروشندهٔ سرور) دستهٔ مشخصی ندارد؛ حدس نمی‌زنیم. */

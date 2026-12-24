@@ -1,10 +1,10 @@
 {
-  "id": "/",
+  "id": "/Jam-Life/",
   "name": "جم لایف",
   "short_name": "جم لایف",
   "description": "جم لایف؛ بازار آنلاین کسب‌وکارهای شهر جم، منوی دیجیتال و خرید حضوری",
-  "start_url": "/",
-  "scope": "/",
+  "start_url": "/Jam-Life/",
+  "scope": "/Jam-Life/",
   "display": "standalone",
   "background_color": "#FFFFFF",
   "theme_color": "#FFFFFF",
@@ -12,8 +12,23 @@
   "dir": "rtl",
   "lang": "fa",
   "icons": [
-    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "/Jam-Life/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/Jam-Life/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/Jam-Life/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }

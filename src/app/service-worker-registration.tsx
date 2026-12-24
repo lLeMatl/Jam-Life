@@ -9,7 +9,7 @@ export default function ServiceWorkerRegistration() {
     if (!("serviceWorker" in navigator)) return;
     const onLoad = () => {
       navigator.serviceWorker
-        .register("/sw.js")
+        .register("/Jam-Life/sw.js")
         .then((registration) => {
           // بررسی به‌روزرسانی سرویس‌ورکر در هر بازدید
           registration.update().catch(() => {});
