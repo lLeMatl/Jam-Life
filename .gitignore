@@ -1,0 +1,10 @@
+node_modules/
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+_extract_jam/
+_extract_pro/
+_gen/
+/tmp/
+.DS_Store
