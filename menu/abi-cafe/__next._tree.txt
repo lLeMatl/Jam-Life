@@ -1,6 +1,7 @@
 :HL["/Jam-Life/_next/static/chunks/41iwpli5pr7ls.css","style"]
-:HL["/Jam-Life/_next/static/chunks/2vbqdpalha9cu.css","style"]
-:HL["/Jam-Life/_next/static/chunks/3az02a1rx43cw.css","style"]
+:HL["/Jam-Life/_next/static/chunks/33vwgc3epypml.css","style"]
+:HL["/Jam-Life/_next/static/chunks/0y4s845zi40ke.css","style"]
+:HL["/Jam-Life/_next/static/chunks/00nysax7ksbl9.css","style"]
 :HC["/",""]
 :HL["/Jam-Life/fonts/Vazirmatn-400.woff2","font",{"crossOrigin":"anonymous","type":"font/woff2"}]
 :HL["/Jam-Life/fonts/Vazirmatn-600.woff2","font",{"crossOrigin":"anonymous","type":"font/woff2"}]
@@ -8,4 +9,4 @@
 3:[["children",{"s":"__PAGE__","h":160}]]
 2:[["children",{"s":{"n":"slug","t":"d","k":"abi-cafe","s":[]},"h":96,"c":"$Q3"}]]
 1:[["children",{"s":"menu","h":96,"c":"$Q2"}]]
-0:{"b":"vo6ZB2mEPqL44VxasZtZo","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"00YBsA3UE_-Z5-4xhexhw","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
