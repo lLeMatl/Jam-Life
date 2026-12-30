@@ -1,0 +1,17 @@
+User-Agent: *
+Allow: /Jam-Life/
+Disallow: /Jam-Life/panel
+Disallow: /Jam-Life/admin
+Disallow: /Jam-Life/cart
+Disallow: /Jam-Life/checkout
+Disallow: /Jam-Life/orders
+Disallow: /Jam-Life/order
+Disallow: /Jam-Life/profile
+Disallow: /Jam-Life/login
+Disallow: /Jam-Life/revenue
+Disallow: /Jam-Life/visit
+Disallow: /Jam-Life/subscriptions/checkout
+Disallow: /Jam-Life/api
+
+Host: https://llematl.github.io
+Sitemap: https://llematl.github.io/Jam-Life/sitemap.xml
