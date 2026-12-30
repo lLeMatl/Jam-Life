@@ -894,10 +894,33 @@ export default function Page() {
               </div>
             </section>
             <section className="quickLinks" aria-label="دسته‌بندی‌ها">
-              {cats.map((name,i) => <button key={name} onClick={()=>{if(i===9){go("cats");return;} go("browse"); F({...defaults,cat:i});}}>
-                <span style={{backgroundColor:categoryTints[i]}}>{i===9 ? <LayoutGrid size={32}/> : <img src={withBase(`/cat${i}.webp`)} alt=""/>}</span>
-                {i===9 ? "همه دسته‌ها" : name}
-              </button>)}
+              {cats.map((name, i) => (
+                <button
+                  key={name}
+                  type="button"
+                  className={i === 9 ? "ql-all" : undefined}
+                  onClick={() => {
+                    if (i === 9) {
+                      go("cats");
+                      return;
+                    }
+                    go("browse");
+                    F({ ...defaults, cat: i });
+                  }}
+                >
+                  <span
+                    className="ql-tile"
+                    style={i === 9 ? undefined : { backgroundColor: categoryTints[i] }}
+                  >
+                    {i === 9 ? (
+                      <LayoutGrid aria-hidden="true" />
+                    ) : (
+                      <img src={withBase(`/cats/c${i}.webp`)} alt="" loading="lazy" decoding="async" width={176} height={176} />
+                    )}
+                  </span>
+                  <b className="ql-name">{i === 9 ? "همه دسته‌ها" : name}</b>
+                </button>
+              ))}
             </section>
             {heading(
               "تخفیف‌های ویژه",
