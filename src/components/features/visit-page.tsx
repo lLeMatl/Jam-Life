@@ -11,6 +11,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { fa, fmtDate } from "@/lib/format";
 import { useJam } from "@/lib/state";
+import { BOOT_NOW_MS } from "@/lib/clock";
 import { useAuth } from "@/lib/auth";
 import { ApiError, apiFetch } from "@/lib/api";
 import { useCustomerPurchases, usePublicClubStores } from "@/lib/commerce";
@@ -28,7 +29,7 @@ export default function VisitClient({ storeId }: { storeId: string }) {
   const stores = usePublicClubStores();
   const purchases = useCustomerPurchases();
   const [code, setCode] = useState<IssuedCode | null>(null);
-  const [now, setNow] = useState(Date.now());
+  const [now, setNow] = useState(BOOT_NOW_MS);
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
   const [requestStatus, setRequestStatus] = useState<TableStatus | null>(null);
@@ -264,7 +265,7 @@ export default function VisitClient({ storeId }: { storeId: string }) {
       ) : null}
 
       <p className="c7-small">اشتراک فروشنده پولی است؛ مشتری برای دریافت کد نیاز به خرید اشتراک ندارد.</p>
-      <p className="c7-small">امروز: {fmtDate(Date.now())} — رکوردها سمت سرور نگهداری می‌شوند.</p>
+      <p className="c7-small">امروز: {fmtDate(now)} — رکوردها سمت سرور نگهداری می‌شوند.</p>
     </div>
   );
 }

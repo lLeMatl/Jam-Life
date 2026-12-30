@@ -13,8 +13,10 @@ import {
   type Plan,
 } from "@/lib/market";
 import { Blank, Panel, useMarket, maps, call } from "./shared";
+import { useNowMs } from "@/lib/clock";
 import { createPracticeGame, revealPracticeCard, type MemoryGameState } from "@/lib/memory-game";
 import MapView from "./Map";
+import { withBase } from "@/lib/base-path";
 export function Addresses() {
   const { d, run } = useMarket();
   const [value, V] = useState("");
@@ -111,6 +113,7 @@ function Share({ order }: { order: Order }) {
   );
 }
 export function Orders({ mode }: { mode: string }) {
+  const nowMs = useNowMs();
   const { d, run, busy } = useMarket();
   const mine = mode === "merchant",
     customer = mode === "customer",
@@ -185,7 +188,7 @@ export function Orders({ mode }: { mode: string }) {
             {shop && (
               <div className="flex">
                 {!shop.demo && (
-                  <a className="link" href={maps(shop)} target="_blank">
+                  <a className="link" href={maps(shop)} target="_blank" rel="noopener noreferrer">
                     مسیر فروشگاه • {shop.address}
                   </a>
                 )}
@@ -194,7 +197,7 @@ export function Orders({ mode }: { mode: string }) {
             )}
             {o.address ? (
               <a
-                target="_blank"
+                target="_blank" rel="noopener noreferrer"
                 className="link"
                 href={
                   "https://www.google.com/maps/search/?api=1&query=" +
@@ -211,7 +214,7 @@ export function Orders({ mode }: { mode: string }) {
             {o.location && customer && (
               <>
                 <small>
-                  {Date.now() - o.location[2] > 60000
+                  {nowMs - o.location[2] > 60000
                     ? "موقعیت قدیمی"
                     : "آخرین موقعیت"}{" "}
                   • {date(o.location[2])}
@@ -372,7 +375,7 @@ export function Rewards() {
           <span className="rewards-eyebrow"><Sparkles size={15} aria-hidden="true" /> دنیای بازی و پاداش جم</span>
           <h2>بازی کن، سکه جمع کن</h2>
           <p>چالش روزانه‌ات را کامل کن، موجودی سکه‌هایت را ببین و فرصت‌های خریدت را دنبال کن.</p>
-          <a className="rewards-more-games" href="/Jam-Life/play">بازی‌های بیشتر در جم‌پلی <ArrowLeft size={16} aria-hidden="true" /></a>
+          <a className="rewards-more-games" href={withBase("/play")}>بازی‌های بیشتر در جم‌پلی <ArrowLeft size={16} aria-hidden="true" /></a>
         </div>
         <div className="rewards-balance-card">
           <span><Coins size={16} aria-hidden="true" /> موجودی کیف پول</span>

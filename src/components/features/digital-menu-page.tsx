@@ -93,7 +93,6 @@ function MenuRoot({ s }: { s: NonNullable<ReturnType<typeof findStore>> }) {
 
       <section className="dm-cover">
         {storeImage(s) ? (
-          // eslint-disable-next-line @next/next/no-img-element
           <img decoding="async" className="dm-cover-photo" src={storeImage(s) as string} alt="" fetchPriority="high" />
         ) : (
           <span className={`dm-cover-photo brand-monogram bm-${s.id}`} aria-hidden="true">{monogram}</span>
@@ -208,7 +207,6 @@ function MenuRoot({ s }: { s: NonNullable<ReturnType<typeof findStore>> }) {
               {popItems.map((p) => (
                 <article className="signature-card" key={p.id}>
                   <button type="button" className="signature-photo">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img className="media-photo" src={productPhoto(p, s.id) || ""} alt="" loading="lazy" />
                     <span>
                       <Ic n="spark" c="sm" />

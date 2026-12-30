@@ -15,8 +15,10 @@ import { fa } from "@/lib/format";
 import { useJam } from "@/lib/state";
 import { money, rateOf, useCommerce, useRevenue, useSellerOrders } from "@/lib/commerce";
 import { RvHeading, RvNote, RvField } from "@/components/features/rv-parts";
+import { useNowMs } from "@/lib/clock";
 
 function RevenueCenter() {
+  const nowMs = useNowMs();
   const sp = useSearchParams();
   const router = useRouter();
   const { toast } = useJam();
@@ -213,7 +215,7 @@ function RevenueCenter() {
             <h2>کمپین‌ها و تعهد بودجه</h2>
             {campaigns.length ? (
               campaigns.map((cp) => {
-                const activeNow = cp.is_active && (!cp.ends_at || new Date(cp.ends_at).getTime() > Date.now());
+                const activeNow = cp.is_active && (!cp.ends_at || new Date(cp.ends_at).getTime() > nowMs);
                 const label = activeNow ? "فعال · آزمایشی" : cp.is_funded ? "تأمین‌شده · متوقف" : "پیش‌نویس · بدون تأمین بودجه";
                 return (
                   <article className="rv-card" key={cp.id}>

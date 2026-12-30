@@ -4,9 +4,14 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "build:static": "STATIC_EXPORT=1 next build && node scripts/postbuild-static.mjs",
     "start": "next start",
+    "serve:static": "node scripts/serve-static.mjs",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "node --loader ./tests/ts-loader.mjs --test tests/*.test.ts",
+    "test:one": "node --loader ./tests/ts-loader.mjs --test",
+    "verify": "npm run typecheck && npm run lint && npm test && npm run build"
   },
   "dependencies": {
     "@fontsource-variable/nunito": "^5.3.1",

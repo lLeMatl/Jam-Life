@@ -4,7 +4,16 @@
    مرورگر نگهداری می‌شوند و هرگز در کد عمومی چاپ نمی‌شوند.
    ========================================================= */
 
-export const API_BASE = (process.env.NEXT_PUBLIC_API_BASE || "/api").replace(/\/$/, "");
+import { withBase } from "./base-path";
+
+/** خروجی استاتیک هیچ route handlerی ندارد؛ این پرچم در زمان ساخت تعیین می‌شود. */
+export const STATIC_DEMO = process.env.NEXT_PUBLIC_STATIC_EXPORT === "true";
+
+/* مسیر API باید با basePath منتشر شود، وگرنه در استقرار زیرمسیری
+   درخواست‌ها بیرون از برنامه می‌افتند. آدرس absolute دست‌نخورده می‌ماند. */
+export const API_BASE = withBase(
+  (process.env.NEXT_PUBLIC_API_BASE || "/api").replace(/\/$/, ""),
+);
 
 export type AuthTokens = { access: string; refresh: string };
 
@@ -92,6 +101,14 @@ async function refreshAccess(expectedAccess: string): Promise<AuthTokens | null>
 type RequestOptions = Omit<RequestInit, "body"> & { body?: unknown; auth?: boolean; retried?: boolean };
 
 export async function apiFetch<T = unknown>(path: string, options: RequestOptions = {}): Promise<T> {
+  if (STATIC_DEMO) {
+    // به‌جای درخواست شبکه‌ای که همیشه ۴۰۴ می‌شود، خطای روشن بده.
+    throw new ApiError(
+      "این بخش به سرور نیاز دارد؛ نسخهٔ نمایشی استاتیک فقط کاتالوگ را نشان می‌دهد.",
+      503,
+      "static_export",
+    );
+  }
   const { body, auth = true, retried = false, headers, ...rest } = options;
   const finalHeaders = new Headers(headers);
   if (body !== undefined && !(body instanceof FormData)) {

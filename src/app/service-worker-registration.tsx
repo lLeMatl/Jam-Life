@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { withBase } from "@/lib/base-path";
 
 /* ثبت سرویس‌ورکر PWA — فقط در بیلد تولیدی (در dev ثبت نمی‌شود) */
 export default function ServiceWorkerRegistration() {
@@ -9,7 +10,7 @@ export default function ServiceWorkerRegistration() {
     if (!("serviceWorker" in navigator)) return;
     const onLoad = () => {
       navigator.serviceWorker
-        .register("/Jam-Life/sw.js")
+        .register(withBase("/sw.js"))
         .then((registration) => {
           // بررسی به‌روزرسانی سرویس‌ورکر در هر بازدید
           registration.update().catch(() => {});

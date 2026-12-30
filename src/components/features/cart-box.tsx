@@ -96,7 +96,6 @@ export function CartBox({ s }: { s: Store }) {
                 <div className="c-row" key={r.p.id}>
                   <span className={`th tone tone-${s.tone}`} aria-hidden="true">
                     {photo ? (
-                      /* eslint-disable-next-line @next/next/no-img-element */
                       <img className="media-photo" src={photo} alt="" loading="lazy" />
                     ) : (
                       r.p.em

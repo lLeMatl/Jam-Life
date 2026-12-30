@@ -66,7 +66,6 @@ export function RepeatSection({ orders }: { orders: Order[] }) {
           const available = o.items.filter((i) => productById(i.pid)?.product.available);
           return (
             <article className="ux-repeat-card" key={o.id}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={storePhoto(s)} alt="" loading="lazy" />
               <div>
                 <b>{s.name}</b>

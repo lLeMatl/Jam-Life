@@ -6,8 +6,9 @@ const page = readFileSync(new URL("../src/app/page.tsx", import.meta.url), "utf8
 const css = readFileSync(new URL("../src/app/commerce.css", import.meta.url), "utf8");
 
 test("ecosystem section links all retained Jam-Life feature destinations", () => {
+  // Links go through withBase so a sub-path deployment (GitHub Pages) still resolves them.
   for (const href of ["/play", "/club", "/studio", "/subscriptions", "/business"])
-    assert.match(page, new RegExp(`className="ecosystem-card" href="${href}"`));
+    assert.match(page, new RegExp(`className="ecosystem-card" href=\\{withBase\\("${href}"\\)\\}`));
   assert.match(page, /بیشتر در دنیای جم‌لایف/);
 });
 

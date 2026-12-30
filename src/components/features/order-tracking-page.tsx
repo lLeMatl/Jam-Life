@@ -66,7 +66,7 @@ function OrderTrackingInner({ orderId }: { orderId: string }) {
             <div className="e-ic">
               <Ic n="alert" />
             </div>
-            <b>سفارش پیدا نشد</b>
+            <h1 className="e-title">سفارش پیدا نشد</h1>
             <div style={{ fontSize: 14 }}>
               ممکن است آدرس اشتباه باشد یا این سفارش در این مرورگر ثبت نشده
               باشد.

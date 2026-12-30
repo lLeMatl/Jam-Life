@@ -6,6 +6,8 @@ import { themes, suggest, type Board, type Dish } from "@/lib/board";
 import Display from "@/components/board";
 import { PLANS } from "@/lib/data";
 import { isDemoMode } from "@/lib/demo";
+import { API_BASE, STATIC_DEMO } from "@/lib/api";
+import { withBase } from "@/lib/base-path";
 import { enD, fa } from "@/lib/format";
 import Commons from "@/components/commons";
 import Link from "next/link";
@@ -21,13 +23,22 @@ export default function Studio() {
   const draftKey = "jam.studio.draft.v1";
   useEffect(() => {
     let active = true;
-    fetch("/api/studio")
+    if (STATIC_DEMO) {
+      // خروجی استاتیک هیچ route handlerی ندارد؛ درخواست بی‌فایده ۴۰۴ نزنیم.
+      tell(
+        "نسخهٔ نمایشی Pages سرور ندارد: می‌توانید منو را طراحی و پیش‌نمایش کنید، اما ذخیره و انتشار QR فقط در نسخهٔ کامل فعال است.",
+      );
+      wait(false);
+      loaded(true);
+      return;
+    }
+    fetch(`${API_BASE}/studio`)
       .then((r) => r.json())
       .then((r) => {
         if (!active) return;
         if (r) {
           set(r.data);
-          link(location.origin + "/board/" + r.id);
+          link(location.origin + withBase("/board/") + r.id);
         }
         try {
           const draft = JSON.parse(sessionStorage.getItem(draftKey) || "null");
@@ -87,7 +98,8 @@ export default function Studio() {
   const [ai, enable] = useState(false);
   const [menuPhoto, setMenuPhoto] = useState("");
   useEffect(() => {
-    fetch("/api/menu-assistant")
+    if (STATIC_DEMO) return;
+    fetch(`${API_BASE}/menu-assistant`)
       .then((r) => r.json())
       .then((r) => enable(r.enabled))
       .catch(() => {});
@@ -95,7 +107,7 @@ export default function Studio() {
   async function extract() {
     wait(true);
     try {
-      const r = await fetch("/api/menu-assistant", {
+      const r = await fetch(`${API_BASE}/menu-assistant`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -178,7 +190,7 @@ export default function Studio() {
       return tell("نام کسب‌وکار و حداقل یک محصول لازم است.");
     wait(true);
     try {
-      const r = await fetch("/api/studio", {
+      const r = await fetch(`${API_BASE}/studio`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(board),
@@ -192,7 +204,7 @@ export default function Studio() {
         return;
       }
       const data = await r.json();
-      link(location.origin + "/board/" + data.id);
+      link(location.origin + withBase("/board/") + data.id);
       mark(false);
       try {
         sessionStorage.removeItem(draftKey);

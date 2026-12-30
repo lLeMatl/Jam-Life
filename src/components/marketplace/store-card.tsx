@@ -42,7 +42,6 @@ export function StoreCover({ s, compact = false, priority = false }: { s: Store;
   const img = storeImage(s);
   if (img) {
     return (
-      // eslint-disable-next-line @next/next/no-img-element
       <img
         className="media-photo"
         src={img}

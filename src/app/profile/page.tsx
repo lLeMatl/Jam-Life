@@ -16,6 +16,7 @@ import { useTheme } from "@/lib/theme";
 import { useShell } from "@/components/shell";
 import { useActiveOrderCount } from "@/lib/active-orders";
 import Ic from "@/components/icons";
+import { withBase } from "@/lib/base-path";
 
 export default function ProfilePage() {
   const { ready, isAuthenticated, user, logout } = useAuth();
@@ -29,7 +30,7 @@ export default function ProfilePage() {
 
   return (
     <div className="container app-profile jl jl-profile">
-      <link rel="preload" as="image" href="/Jam-Life/media/jam-town.webp" />
+      <link rel="preload" as="image" href={withBase("/media/jam-town.webp")} />
       <div className="jl-heading app-profile-title">
         <h1>حساب من</h1>
         <p className="muted">سفارش‌ها، آدرس‌ها و ورود به بخش‌های جم لایف.</p>

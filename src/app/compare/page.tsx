@@ -2,13 +2,14 @@ import { STORES, storeHref } from "@/lib/data";
 import { isDemoMode } from "@/lib/demo";
 import { fetchPublicStores } from "@/lib/public-menu";
 import Compare from "./compare";
+import { withBase } from "@/lib/base-path";
 export default async function ComparePage() {
   const demo = isDemoMode();
   const rows = demo ? [] : await fetchPublicStores();
   if (!rows)
     return (
       <div className="compare city-width">
-        فهرست قیمت‌ها دریافت نشد. <a href="/Jam-Life/compare">تلاش دوباره</a>
+        فهرست قیمت‌ها دریافت نشد. <a href={withBase("/compare")}>تلاش دوباره</a>
       </div>
     );
   const offers = demo

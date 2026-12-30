@@ -23,7 +23,7 @@ test("memory game and wallet provide progress, accessible controls and responsiv
   assert.match(component, /aria-pressed=\{faceUp \|\| solved\}/);
   assert.match(component, /className=\{`rewards-complete\$\{game\.practice \? " is-practice" : ""\}`\} role="status"/);
   assert.match(component, /className="rewards-ledger"/);
-  assert.match(component, /href="\/play"/);
+  assert.match(component, /href=\{withBase\("\/play"\)\}/);
   assert.match(css, /\.commerce-view \.rewards-hero\s*\{/);
   assert.match(css, /\.commerce-view \.rewards-wallet\s*\{\s*display:\s*block;/);
   assert.match(css, /\.commerce-view \.rewards-board button:focus-visible/);

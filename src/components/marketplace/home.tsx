@@ -16,6 +16,7 @@ import { useAddToCart } from "@/components/features/add-to-cart";
 import { useStoreClock } from "@/lib/use-store-open";
 import Ic from "@/components/icons";
 import { StoreRail } from "./store-card";
+import { withBase } from "@/lib/base-path";
 
 const CAT_ICON: Record<string, string> = {};
 for (const c of CATS) CAT_ICON[c.id] = c.icon;
@@ -85,7 +86,6 @@ function ActiveOrderCard() {
         <Link href={`/order/${local.id}`} className="active-order-main">
           <span className="active-order-mark">
             {storeImage(s) ? (
-              // eslint-disable-next-line @next/next/no-img-element
               <img loading="lazy" decoding="async" src={storeImage(s) as string} alt="" />
             ) : (
               <span className={`brand-monogram bm-${s.id}`}>{brandMonogram(s)}</span>
@@ -183,7 +183,6 @@ function ReorderSection() {
             <article className="m-reorder" key={o.id}>
               <span className="m-reorder-logo">
                 {storeImage(s) ? (
-                  // eslint-disable-next-line @next/next/no-img-element
                   <img src={storeImage(s) as string} alt="" loading="lazy" />
                 ) : (
                   <span className={`brand-monogram bm-${s.id}`}>{brandMonogram(s)}</span>
@@ -354,7 +353,7 @@ function JamPlayBanner() {
   },[]);
   const league=cups===null?null:leagueProgress(cups);
   return <Link className="market-game" href="/play?from=%2F">
-    <img src="/Jam-Life/jamplay/art-th.webp" alt="" width="92" height="92" loading="lazy"/>
+    <img src={withBase("/jamplay/art-th.webp")} alt="" width="92" height="92" loading="lazy"/>
     <div><strong><Gamepad2 size={21}/> جم‌پلی</strong>
       <span>{cups===null?'پایگاه بساز و وارد آرنا شو':<><Trophy size={16}/> {fa(cups)} کاپ · لیگ {league?.name}</>}</span>
       {league && <div className="league-meter">

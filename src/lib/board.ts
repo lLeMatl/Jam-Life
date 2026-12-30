@@ -1,3 +1,4 @@
+import { withBase } from "@/lib/base-path";
 export type Dish = {
   name: string;
   price_toman: number;
@@ -33,5 +34,5 @@ export const library: Record<string, string> = {
 };
 export function suggest(name: string) {
   const found = Object.entries(library).find(([r]) => new RegExp(r).test(name));
-  return found ? `/Jam-Life/media/${found[1]}.webp` : "";
+  return found ? withBase(`/media/${found[1]}.webp`) : "";
 }

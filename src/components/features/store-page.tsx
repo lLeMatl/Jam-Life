@@ -37,7 +37,6 @@ export function Item({ p, s, id }: { p: Product; s: Store; id: string }) {
       <button type="button" className="item-open" aria-label={`جزئیات ${p.name}`}>
         <span className="item-photo">
           {photo ? (
-            /* eslint-disable-next-line @next/next/no-img-element */
             <img className="media-photo" src={photo} alt="" loading="lazy" />
           ) : (
             <span className="product-symbol">
@@ -195,7 +194,6 @@ function StandardStorefront({ s }: { s: Store }) {
         </div>
         <div className="store-profile-photo">
           {storeImage(s) ? (
-            // eslint-disable-next-line @next/next/no-img-element
             <img decoding="async" src={storeImage(s) as string} alt="" fetchPriority="high" />
           ) : (
             <span className={`brand-monogram bm-${s.id}`} aria-hidden="true">{s.chainShort || brandMonogram(s)}</span>
@@ -505,7 +503,6 @@ function RetailStorefront({ s }: { s: Store }) {
               return (
                 <article className={`life-retail-product${p.available ? "" : " na"}`} key={p.id} id={`it-${p.id}`}>
                   <button type="button" className="life-retail-photo" aria-label={`جزئیات ${p.name}`}>
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={p.image} alt={`تصویر نمونهٔ ${p.name}`} loading="lazy" decoding="async" />
                     {pct > 0 ? <span className="life-retail-discount">{fa(pct)}٪</span> : null}
                   </button>

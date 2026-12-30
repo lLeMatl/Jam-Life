@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { POST } from "../src/app/api/menu-assistant/route.ts";
+import { POST } from "../src/app/api/menu-assistant/route.server.ts";
 
 test("menu assistant validates input and safely parses text-and-photo drafts", async () => {
   const env = {

@@ -6,7 +6,7 @@
    می‌شود. کد صادرشده به‌تنهایی فروش نیست.
    ========================================================= */
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useJam } from "@/lib/state";
 import { enD, fa } from "@/lib/format";
@@ -69,10 +69,20 @@ function Inperson() {
     setPerk(club?.offer.text || "");
   }, [club?.offer.text]);
 
+  /* توقف جریان دوربین؛ پیش از افکت‌ها تعریف می‌شود تا cleanup به متغیر
+     اعلام‌نشده دست نزند. */
+  const stopCamera = useCallback(() => {
+    if (timerRef.current) clearInterval(timerRef.current);
+    timerRef.current = null;
+    streamRef.current?.getTracks().forEach((t) => t.stop());
+    streamRef.current = null;
+    setCamOpen(false);
+  }, []);
+
   useEffect(() => {
     setCamSupported(typeof window !== "undefined" && "BarcodeDetector" in window && !!navigator.mediaDevices?.getUserMedia);
     return () => stopCamera();
-  }, []);
+  }, [stopCamera]);
 
   useEffect(() => {
     if (!sid) return;
@@ -103,14 +113,6 @@ function Inperson() {
       await apiFetch(`/commerce/businesses/${sid}/table-requests/${id}/confirm/`, {method: "POST", body: {amount_toman: amount}});
       setRequests((rows) => rows.filter((row) => row.id !== id)); await seller.refresh(); await refreshMetrics(); toast("خرید ثبت شد؛ فعلاً سکه یا تخفیف اعمال نشده است.");
     } catch (x) { setErr((x as Error).message); } finally { setRequestBusy(null); }
-  };
-
-  const stopCamera = () => {
-    if (timerRef.current) clearInterval(timerRef.current);
-    timerRef.current = null;
-    streamRef.current?.getTracks().forEach((t) => t.stop());
-    streamRef.current = null;
-    setCamOpen(false);
   };
 
   const startCamera = async () => {

@@ -6,6 +6,9 @@
    و نباید به‌عنوان اطلاعات واقعی کسب‌وکار به کاربر ارائه شوند.
    ========================================================= */
 
+import { fa, faD } from "./format";
+import { withBase } from "@/lib/base-path";
+
 export type ProductOptionChoice = { id: string; name: string; price: number };
 
 export type ProductOptionGroup = {
@@ -79,7 +82,6 @@ export type StatusInfo = { t: string; short: string; c: "green" | "red" | "amber
 
 export const DATA_KIND = "demo" as const;
 
-import { fa, faD } from "./format";
 
 /* ---------- دسته‌بندی‌ها ---------- */
 export const CATS = [
@@ -108,19 +110,19 @@ export const COVERS: Record<string, string> = {
 
 /* ---------- عکس‌ها (دارایی‌های استخراج‌شده از مرجع) ---------- */
 export const MEDIA: Record<string, string> = {
-  ghormeh: "/Jam-Life/media/ghormeh.webp", pizza: "/Jam-Life/media/pizza.webp", home: "/Jam-Life/media/home.webp",
-  burger: "/Jam-Life/media/burger.webp", pastry: "/Jam-Life/media/pastry.webp", icecream: "/Jam-Life/media/icecream.webp",
-  salad: "/Jam-Life/media/salad.webp", soup: "/Jam-Life/media/soup.webp", bread: "/Jam-Life/media/bread.webp",
-  produce: "/Jam-Life/media/produce.webp", coffee: "/Jam-Life/media/coffee.webp", grill: "/Jam-Life/media/grill.webp",
-  fashion: "/Jam-Life/media/fashion.webp", laundry: "/Jam-Life/media/laundry.webp", cake: "/Jam-Life/media/cake.webp",
-  tea: "/Jam-Life/media/tea.webp", chicken: "/Jam-Life/media/chicken.webp", juice: "/Jam-Life/media/juice.webp",
-  rice: "/Jam-Life/media/rice.webp",
+  ghormeh: withBase("/media/ghormeh.webp"), pizza: withBase("/media/pizza.webp"), home: withBase("/media/home.webp"),
+  burger: withBase("/media/burger.webp"), pastry: withBase("/media/pastry.webp"), icecream: withBase("/media/icecream.webp"),
+  salad: withBase("/media/salad.webp"), soup: withBase("/media/soup.webp"), bread: withBase("/media/bread.webp"),
+  produce: withBase("/media/produce.webp"), coffee: withBase("/media/coffee.webp"), grill: withBase("/media/grill.webp"),
+  fashion: withBase("/media/fashion.webp"), laundry: withBase("/media/laundry.webp"), cake: withBase("/media/cake.webp"),
+  tea: withBase("/media/tea.webp"), chicken: withBase("/media/chicken.webp"), juice: withBase("/media/juice.webp"),
+  rice: withBase("/media/rice.webp"),
 };
 export const RETAIL_MEDIA: Record<string, string> = {
-  milk: "/Jam-Life/media/retail-milk.webp", yogurt: "/Jam-Life/media/retail-yogurt.webp", oil: "/Jam-Life/media/retail-oil.webp",
-  rice: "/Jam-Life/media/retail-rice.webp", pasta: "/Jam-Life/media/retail-pasta.webp", eggs: "/Jam-Life/media/retail-eggs.webp",
-  water: "/Jam-Life/media/retail-water.webp", tea: "/Jam-Life/media/retail-tea.webp", detergent: "/Jam-Life/media/retail-detergent.webp",
-  tissue: "/Jam-Life/media/retail-tissue.webp", biscuit: "/Jam-Life/media/retail-biscuit.webp", apples: "/Jam-Life/media/retail-apples.webp",
+  milk: withBase("/media/retail-milk.webp"), yogurt: withBase("/media/retail-yogurt.webp"), oil: withBase("/media/retail-oil.webp"),
+  rice: withBase("/media/retail-rice.webp"), pasta: withBase("/media/retail-pasta.webp"), eggs: withBase("/media/retail-eggs.webp"),
+  water: withBase("/media/retail-water.webp"), tea: withBase("/media/retail-tea.webp"), detergent: withBase("/media/retail-detergent.webp"),
+  tissue: withBase("/media/retail-tissue.webp"), biscuit: withBase("/media/retail-biscuit.webp"), apples: withBase("/media/retail-apples.webp"),
 };
 
 export const STORE_PHOTOS: Record<string, string> = {
@@ -554,7 +556,7 @@ export const discPct = (p: Product) => (p.old && p.old > p.price ? Math.round((1
 /** انتخاب عکس محصول — فقط عکس خود محصول یا عکس هم‌نوع وابسته به دستهٔ همان فروشگاه.
     عکسی از یک دستهٔ نامرتبط به محصول داده نمی‌شود؛ در نبود عکس، نشان برند/حرف اول می‌آید. */
 export function productPhoto(p: Product, sid?: string): string | null {
-  if (p.image && (p.image.startsWith("/Jam-Life/media/") || p.image.startsWith("/api/media-proxy/") || /^https?:\/\//.test(p.image))) return p.image;
+  if (p.image && (p.image.startsWith(withBase("/media/")) || p.image.startsWith("/api/media-proxy/") || /^https?:\/\//.test(p.image))) return p.image;
   const n = p.name || "";
   const store = sid ? STORES.find((item) => item.id === sid) : productById(p.id)?.store;
   /* فروشگاه ناشناخته (مثلاً فروشندهٔ سرور) دستهٔ مشخصی ندارد؛ حدس نمی‌زنیم. */

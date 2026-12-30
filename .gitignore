@@ -1,10 +1,23 @@
+# وابستگی‌ها و خروجی‌های ساخت
 node_modules/
 .next/
 out/
+build/
 next-env.d.ts
 *.tsbuildinfo
+
+# پوشه‌های استخراج موقت آرشیوها
 _extract_jam/
 _extract_pro/
 _gen/
 /tmp/
+
+# متغیرهای محیطی هرگز نباید کامیت شوند (DATABASE_URL، کلیدها و رازها)
+.env
+.env.*
+!.env.example
+
+# سیستم‌عامل و ابزارها
 .DS_Store
+Thumbs.db
+*.log

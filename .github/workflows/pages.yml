@@ -1,0 +1,51 @@
+name: Deploy demo to GitHub Pages
+
+# هر تغییر روی main دموی استاتیک را بازمی‌سازد و روی شاخهٔ gh-pages منتشر
+# می‌کند. Pages این مخزن روی همین شاخه تنظیم شده است، پس انتشار بدون
+# هیچ کار دستی انجام می‌شود و لینک دمو همیشه با main یکی است.
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pages-demo
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Build static export for the /Jam-Life sub-path
+        run: npm run build:static
+        env:
+          NEXT_PUBLIC_BASE_PATH: /Jam-Life
+          NEXT_PUBLIC_SITE_URL: https://llematl.github.io
+
+      # _next با Jekyll نادیده گرفته می‌شود، پس بدون این فایل سایت خالی می‌ماند.
+      - name: Disable Jekyll
+        run: touch out/.nojekyll
+
+      - name: Publish out/ to gh-pages
+        # نسخه با SHA قفل شده است (v4.9.0) تا تگ متحرک نتواند کد دلخواه اجرا کند.
+        uses: JamesIves/github-pages-deploy-action@fa24774553152dd7873cd16ebd8d959b010c5445
+        with:
+          branch: gh-pages
+          folder: out
+          clean: true
+          commit-message: "نشر خودکار دمو از ${{ github.sha }}"

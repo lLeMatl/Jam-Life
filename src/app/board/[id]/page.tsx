@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import Display from "@/components/board";
 import { STORES } from "@/lib/data";
 import type { Board } from "@/lib/board";
+import { withBase } from "@/lib/base-path";
 
 export function generateStaticParams() {
   return [{ id: "sample" }];
@@ -18,7 +19,7 @@ function buildDemoBoard(): Board {
           ? p.image
           : p.image
             ? `/media/${p.image}.webp`
-            : "/Jam-Life/media/bread.webp",
+            : withBase("/media/bread.webp"),
     })),
   );
   return { title: "منوی نمونهٔ جم‌لایف", theme: 0, items };

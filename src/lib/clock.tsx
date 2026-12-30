@@ -9,6 +9,10 @@ import { createContext, useContext, useEffect, useState } from "react";
 
 const NowContext = createContext<number | null>(null);
 
+/* یک بار در آغاز بارگذاری ماژول خوانده می‌شود، نه در رندر؛ پس رندر خالص
+   می‌ماند و مقدار اولیه در سرور و کلاینت یکی است. */
+export const BOOT_NOW_MS = Date.now();
+
 export function NowProvider({ initialNowMs, children }: { initialNowMs: number; children: React.ReactNode }) {
   const [nowMs, setNowMs] = useState(initialNowMs);
 
@@ -33,5 +37,5 @@ export function NowProvider({ initialNowMs, children }: { initialNowMs: number; 
 }
 
 export function useNowMs(): number {
-  return useContext(NowContext) ?? Date.now();
+  return useContext(NowContext) ?? BOOT_NOW_MS;
 }
