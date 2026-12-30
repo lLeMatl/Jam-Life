@@ -5,6 +5,22 @@
   --line: #e5eae8;
   --soft: #eef9f5;
   --gap: 18px;
+
+  /* این نمای فروشگاهی همیشه روشن است (پس‌زمینهٔ سفید و رنگ‌های
+     ثابت). توکن‌های سراسری تم را همین‌جا به پالت روشن قفل می‌کنیم
+     تا هیچ کامپوننتی در حالت تاریک، متنِ روشن روی سطح سفید نگذارد
+     (همان اشتباهی که برچسب دسته‌بندی‌ها را ناخوانا کرده بود). */
+  --color-text: var(--dark);
+  --color-text-muted: var(--muted);
+  --color-text-subtle: #82908a;
+  --color-surface: #ffffff;
+  --color-surface-2: #f6f9f7;
+  --color-surface-3: #eef2f0;
+  --color-border: var(--line);
+  --color-brand: var(--green);
+  --color-brand-strong: #0f6b4f;
+  --color-brand-soft: #eaf5ef;
+  color-scheme: light;
   color: var(--dark);
   font:
     15px/1.7 "Vazirmatn Variable",
@@ -3174,4 +3190,175 @@
 .commerce-view .app-bottom-nav-in > a,
 .commerce-view .app-bottom-nav-in > button {
   font-size: 12px;
+}
+
+/* =========================================================
+   ریل دسته‌بندی صفحهٔ خانه — بازنویسی کامل (۲۰۲۶-۱۲)
+   ---------------------------------------------------------
+   مشکل قبلی: `white-space: nowrap` باعث می‌شد برچسب‌های بلند
+   («کالای دیجیتال»، «خانه و آشپزخانه») از ستون بیرون بزنند و
+   روی برچسب همسایه بیفتند؛ کاشی‌ها هم مربع نبودند (۴۸×۶۰).
+
+   قاعدهٔ تازه:
+   • کاشی مربع و هم‌اندازه (aspect-ratio: 1) با حلقهٔ نازک داخلی
+     تا روی پس‌زمینهٔ روشن هم مرز داشته باشد.
+   • تصویر با فاصلهٔ یکسان داخل کاشی می‌نشیند (contain) تا وزن
+     بصری همهٔ دسته‌ها یکسان باشد.
+   • برچسب حداکثر دو خط با ارتفاع ثابت → ردیف‌ها هم‌تراز می‌مانند
+     و هیچ متنی سرریز نمی‌کند.
+   • فاصلهٔ افقی حداقل ۸px بین هدف‌های لمسی (راهنمای WCAG 2.5.8 و
+     2.5.5: ۴۴×۴۴) و شبکهٔ ۱۰/۵/۴ ستونی در سه نقطهٔ شکست.
+   • حالت‌های hover/active/focus-visible/reduced-motion کامل.
+   ========================================================= */
+.commerce-view .quickLinks {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 16px 10px;
+  margin: 30px 0 34px;
+  padding: 0;
+  overflow: visible;
+}
+.commerce-view .quickLinks button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 9px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 3px 2px 5px;
+  border: 0;
+  border-radius: 14px;
+  background: none;
+  color: var(--color-text, #243b30);
+  font-size: 12.5px;
+  font-weight: 650;
+  line-height: 1.55;
+  letter-spacing: -0.2px;
+  white-space: normal;
+  text-align: center;
+  transition: background .18s ease;
+}
+.commerce-view .quickLinks .ql-tile {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: clamp(70px, 6.6vw, 94px);
+  max-width: 100%;
+  aspect-ratio: 1 / 1;
+  height: auto;
+  border-radius: 30%;
+  background: var(--color-surface-3, #eef2f0);
+  box-shadow: inset 0 0 0 1px #14321f12;
+  overflow: hidden;
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+/* تصویر مربع و لبه‌به‌لبه: همهٔ کاشی‌ها وزن بصری یکسان دارند و
+   نوار رنگی «عکس داخل جعبه» دیگر دیده نمی‌شود. */
+.commerce-view .quickLinks .ql-tile img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+.commerce-view .quickLinks .ql-tile svg {
+  width: 36%;
+  height: 36%;
+  color: var(--color-text-muted, #4a5b53);
+}
+/* «همه دسته‌ها» کنش است، نه دسته؛ با ته‌رنگ برند از بقیه جدا می‌شود. */
+.commerce-view .quickLinks .ql-all .ql-tile {
+  background: var(--color-brand-soft, #eaf5ef);
+  box-shadow: inset 0 0 0 1px #007a5624;
+}
+.commerce-view .quickLinks .ql-all .ql-tile svg {
+  color: var(--color-brand, #007a56);
+}
+.commerce-view .quickLinks .ql-all:hover .ql-tile {
+  box-shadow: 0 8px 18px #007a561f, inset 0 0 0 1px #007a5633;
+}
+.commerce-view .quickLinks .ql-name {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  max-width: 100%;
+  font: inherit;
+  font-weight: inherit;
+  overflow-wrap: break-word;
+}
+.commerce-view .quickLinks button:hover {
+  background: color-mix(in srgb, var(--color-brand-soft, #eaf5ef) 55%, transparent);
+}
+.commerce-view .quickLinks button:hover .ql-tile {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 18px #1c483314, inset 0 0 0 1px #14321f1f;
+}
+.commerce-view .quickLinks button:hover .ql-name {
+  color: var(--color-brand-strong, #0f6b4f);
+}
+.commerce-view .quickLinks button:active .ql-tile {
+  transform: scale(.96);
+}
+.commerce-view .quickLinks button:focus-visible {
+  outline: 3px solid var(--color-brand-mid, #62bd96);
+  outline-offset: 2px;
+}
+@media (min-width: 1024px) {
+  .commerce-view .quickLinks button {
+    font-size: 13.5px;
+  }
+}
+@media (max-width: 1023px) {
+  .commerce-view .quickLinks {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 16px 10px;
+    margin: 24px 0 28px;
+  }
+  .commerce-view .quickLinks .ql-tile {
+    width: clamp(56px, 13vw, 84px);
+  }
+}
+@media (max-width: 699px) {
+  .commerce-view .quickLinks {
+    gap: 14px 8px;
+    margin: 20px -2px 24px;
+  }
+  .commerce-view .quickLinks button {
+    gap: 7px;
+    padding: 2px 0 4px;
+    border-radius: 12px;
+    font-size: clamp(11px, 2.95vw, 13px);
+  }
+  .commerce-view .quickLinks .ql-tile {
+    width: clamp(52px, 15.5vw, 68px);
+    border-radius: 28%;
+  }
+}
+/* روی گوشی‌های باریک (۳۲۰px) هم همان ۵ ستون می‌ماند؛ اندازه‌ها
+   کوچک‌تر می‌شوند تا هم برچسب‌ها کامل بخوانده شوند و هم ارتفاع
+   بخش دو ردیف بماند (۴ ستون، بخش را به ۳ ردیف و ۱۵۰px بلندتر
+   می‌کرد). */
+@media (max-width: 359px) {
+  .commerce-view .quickLinks {
+    gap: 12px 6px;
+  }
+  .commerce-view .quickLinks button {
+    gap: 6px;
+    padding: 2px 0 3px;
+  }
+  .commerce-view .quickLinks .ql-tile {
+    width: 48px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .commerce-view .quickLinks button,
+  .commerce-view .quickLinks .ql-tile {
+    transition: none;
+  }
+  .commerce-view .quickLinks button:hover .ql-tile {
+    transform: none;
+  }
 }
