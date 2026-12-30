@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { send } from "@/components/position";
+import { STATIC_DEMO } from "@/lib/api";
 export default function Courier() {
   const [sharing, start] = useState(false),
     [note, tell] = useState("");
@@ -36,12 +37,7 @@ export default function Courier() {
     const stop = () => {
       alive = false;
       clearInterval(t);
-      fetch("/api/position", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ key, action: "stop" }),
-        keepalive: true,
-      }).catch(() => {});
+      void send(key, "stop").catch(() => {});
     };
     const t = setInterval(update, 12000);
     update();
@@ -64,6 +60,12 @@ export default function Courier() {
         <button
           aria-pressed={sharing}
           onClick={() => {
+            if (STATIC_DEMO) {
+              tell(
+                "نسخهٔ نمایشی استاتیک سرور ندارد؛ اشتراک موقعیت فقط در نسخهٔ کامل کار می‌کند.",
+              );
+              return;
+            }
             tell(sharing ? "اشتراک قطع شد." : "در انتظار دسترسی…");
             start(!sharing);
           }}

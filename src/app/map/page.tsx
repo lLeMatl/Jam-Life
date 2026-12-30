@@ -2,6 +2,7 @@ import { STORES, storeHref } from "@/lib/data";
 import { fetchPublicStores } from "@/lib/public-menu";
 import { isDemoMode } from "@/lib/demo";
 import LocalMap from "./local-map";
+import { withBase } from "@/lib/base-path";
 export default async function MapPage() {
   if (isDemoMode())
     return (
@@ -21,7 +22,7 @@ export default async function MapPage() {
   if (!stores)
     return (
       <div className="city-width compare">
-        اتصال به فهرست کسب‌وکارها برقرار نشد. <a href="/Jam-Life/map">تلاش مجدد</a>
+        اتصال به فهرست کسب‌وکارها برقرار نشد. <a href={withBase("/map")}>تلاش مجدد</a>
       </div>
     );
   return (

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { withBase } from "@/lib/base-path";
 
 const keys = ["chopBest", "chopSound", "gameScores"] as const;
 type Key = (typeof keys)[number];
@@ -69,7 +70,7 @@ export default function GameFrame() {
     <iframe
       ref={frame}
       className="chop-frame"
-      src="/Jam-Life/games/chub-shekan.html"
+      src={withBase("/games/chub-shekan.html")}
       title="بازی چوب‌شکن"
       sandbox="allow-scripts"
     />

@@ -60,7 +60,6 @@ export default function StoreCard({ s, pickupMode = false }: { s: Store; pickupM
     <article className="store-card">
       <Link href={storeHref(s)} className="cover" aria-label={`مشاهده ${s.name}`}>
         {cover ? (
-          // eslint-disable-next-line @next/next/no-img-element
           <img
             className="media-photo"
             src={cover}

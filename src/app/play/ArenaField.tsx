@@ -5,6 +5,7 @@ import { fitCanvas } from "./canvas-size";
 import { buildingArt } from "./building-art";
 import { drawBuildingSprite } from "./building-sprite";
 import type { ArenaSnapshot, BuildingItem, TowerSnapshot, UnitSnapshot } from "./types";
+import { withBase } from "@/lib/base-path";
 
 const W = 600;
 const H = 900;
@@ -47,7 +48,7 @@ function drawUnitArt(
   team: number,
 ) {
   const art = UNIT_ART[key] || key;
-  const picture = image(`/Jam-Life/jamplay/unit-${art}.webp`);
+  const picture = image(withBase(`/jamplay/unit-${art}.webp`));
   ctx.save();
   ctx.beginPath();
   ctx.arc(x, y, size * 0.62, 0, Math.PI * 2);
@@ -202,7 +203,7 @@ export default function ArenaField({
         const key = tower.king ? "th" : tower.x < 300 ? "tw1" : "tw2";
         const level = tower.team === 0 ? buildingsRef.current.find((item) => item.key === key)?.level ?? 1 : 1;
         const src = hp <= 0
-          ? `/Jam-Life/jamplay/buildings/assets/combat/${tower.king ? "rubble-ruler-hall" : "rubble-watchtower"}.webp`
+          ? withBase(`/jamplay/buildings/assets/combat/${tower.king ? "rubble-ruler-hall" : "rubble-watchtower"}.webp`)
           : buildingArt(type, level);
         const picture = image(src);
         if (picture.complete && picture.naturalWidth > 0) {

@@ -26,6 +26,7 @@ import { useStoreClock } from "@/lib/use-store-open";
 import Ic from "@/components/icons";
 import { LayoutGrid, List, Search } from "lucide-react";
 import MarketplaceStoreCard, { CompactStoreCard } from "./store-card";
+import { withBase } from "@/lib/base-path";
 
 type SortKey = "best" | "rate" | "near" | "fee";
 type Filters = { saved:boolean; open: boolean; discount: boolean; free: boolean; cat: string };
@@ -109,6 +110,7 @@ function SearchScreen() {
   const [term, setTerm] = useState(initialQ);
   const [debounced, setDebounced] = useState(norm(initialQ));
   const [recent,setRecent] = useState<string[]>([]);
+  const [suggestOpen, setSuggestOpen] = useState(!initialQ);
   const box = useRef<HTMLDivElement>(null);
   const saveRecent = useCallback((list:string[]) => {
     setRecent(list);
@@ -137,7 +139,6 @@ function SearchScreen() {
   const [sort, setSort] = useState<SortKey>(SORTS.some((s) => s.key === initialSort) ? initialSort : "best");
   const [grid,setGrid] = useState(true);
   const [sheet, setSheet] = useState(false);
-  const [suggestOpen, setSuggestOpen] = useState(!initialQ);
   const [rows, setRows] = useState<ApiPublicStore[] | null>(demo ? [] : null);
   const [error, setError] = useState("");
   const [attempt,retry] = useState(0);
@@ -252,7 +253,7 @@ function SearchScreen() {
     <div className="container mk-search jl jl-search">
       <div className="jl-banner">
       {/* The banner art is the page's LCP: start it with the HTML, not after CSS. */}
-      <link rel="preload" as="image" href="/Jam-Life/town.webp" />
+      <link rel="preload" as="image" href={withBase("/town.webp")} />
       <div className="m-search-head">
         <h1>جست‌وجو در <em>بازار جم</em></h1>
         <p>از کباب و قهوه تا خرید روزانه، چی لازم داری؟</p>

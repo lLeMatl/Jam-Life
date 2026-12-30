@@ -1,12 +1,15 @@
 "use client";
 import { useEffect, useState } from "react";
 import { mapProvider } from "@/lib/location";
+import { API_BASE, STATIC_DEMO } from "@/lib/api";
+import { withBase } from "@/lib/base-path";
 export async function send(
   key: string,
   action: string,
   coords?: GeolocationCoordinates,
 ) {
-  const r = await fetch("/api/position", {
+  if (STATIC_DEMO) throw new Error("static");
+  const r = await fetch(`${API_BASE}/position`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
@@ -83,7 +86,7 @@ export default function Position({ order }: { order: string }) {
             readOnly
             onFocus={(e) => e.currentTarget.select()}
             style={{ width: "100%" }}
-            value={location.origin + "/courier#" + key}
+            value={location.origin + withBase("/courier") + "#" + key}
           />
           <button
             className="btn"

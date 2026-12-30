@@ -23,23 +23,56 @@ const VERSION = "v4";
 const MENUS_CACHE = `jam-menus-${VERSION}`;
 const STATIC_CACHE = `jam-static-${VERSION}`;
 const SHELL_CACHE = `jam-shell-${VERSION}`;
-const OFFLINE_URL = "/Jam-Life/offline/";
+
+/* مسیر پایهٔ استقرار از scope همین ثبت سرویس‌ورکر خوانده می‌شود؛ روی ریشه
+   خالی است و روی زیرمسیرهایی مثل /Jam-Life همان پیشوند را می‌دهد. این
+   محاسبه در زمان اجرا انجام می‌شود تا فایل sw.js برای هر استقرار یکی بماند. */
+const BASE_PATH = (() => {
+  try {
+    const scope = self.registration && self.registration.scope;
+    const base = self.location && self.location.origin ? self.location.origin : undefined;
+    if (!scope || !base) return "";
+    const pathname = new URL(scope, base).pathname;
+    return pathname === "/" ? "" : pathname.replace(/\/+$/, "");
+  } catch {
+    return "";
+  }
+})();
+/** مسیر ریشه‌ای (‎/foo‎) را به مسیر پایهٔ استقرار می‌چسباند. */
+const base = (pathname) => `${BASE_PATH}${pathname}`;
+
+/* بدون اسلش انتهایی ذخیره می‌شود؛ در بیلد استاتیک Next این آدرس به
+   /offline/ هدایت می‌شود و fetch خودش redirect را دنبال می‌کند. هر دو شکل
+   آدرس در کش نگه داشته می‌شود تا fallback در هر حالتی برخورد کند. */
+const OFFLINE_URL = base("/offline");
+const OFFLINE_URLS = [...new Set([OFFLINE_URL, `${OFFLINE_URL}/`])];
 const MENU_MAX_AGE_MS = 24 * 60 * 60 * 1000;
 /* سقف تقریبی کش دارایی‌ها؛ هر بیلد فایل‌های هش‌دار تازه می‌سازد. */
 const STATIC_MAX_ENTRIES = 200;
 
-const SHELL_ASSETS = [OFFLINE_URL, "/Jam-Life/manifest.json", "/Jam-Life/icon-192.png", "/Jam-Life/icon-512.png", "/Jam-Life/favicon.svg"];
+const SHELL_ASSETS = [
+  OFFLINE_URL,
+  base("/manifest.json"),
+  base("/icon-192.png"),
+  base("/icon-512.png"),
+  base("/favicon.svg"),
+];
 const STATIC_ASSET_RE = /\/_next\/static\/[^"'\s>]+?\.(?:js|css)/g;
 
-const offlineFallback = () =>
-  caches
-    .match(OFFLINE_URL)
-    .then(
-      (hit) =>
-        hit ||
-        new Response("آفلاین", { status: 503, headers: { "Content-Type": "text/plain; charset=utf-8" } }),
-    )
-    .catch(() => new Response("آفلاین", { status: 503, headers: { "Content-Type": "text/plain; charset=utf-8" } }));
+const offlineText = () =>
+  new Response("آفلاین", { status: 503, headers: { "Content-Type": "text/plain; charset=utf-8" } });
+
+const offlineFallback = async () => {
+  for (const candidate of OFFLINE_URLS) {
+    try {
+      const hit = await caches.match(candidate);
+      if (hit) return hit;
+    } catch {
+      /* کش در دسترس نیست؛ سراغ گزینهٔ بعدی می‌رویم */
+    }
+  }
+  return offlineText();
+};
 
 const networkError = () => new Response("", { status: 503, statusText: "Offline" });
 
@@ -50,7 +83,10 @@ async function precacheOfflinePage(shellCache) {
     const res = await fetch(OFFLINE_URL, { cache: "no-store" });
     if (!res.ok) return;
     const html = await res.clone().text();
-    await shellCache.put(new URL(OFFLINE_URL, self.location.origin).href, withCachedAt(res));
+    /* هر دو شکل آدرس ذخیره می‌شود تا fallback در هر دو حالت برخورد کند. */
+    for (const candidate of OFFLINE_URLS) {
+      await shellCache.put(new URL(candidate, self.location.origin).href, withCachedAt(res));
+    }
     const staticCache = await caches.open(STATIC_CACHE);
     const paths = [...new Set(html.match(STATIC_ASSET_RE) || [])];
     await Promise.all(
@@ -136,23 +172,46 @@ async function trimCache(cacheName, maxEntries) {
   }
 }
 
-const isStaticAsset = (url) =>
-  url.pathname.startsWith("/_next/static/") || url.pathname === "/Jam-Life/favicon.svg" || url.pathname.startsWith("/icon-");
-const isMedia = (url) => url.pathname.startsWith("/media/") || url.pathname.startsWith("/api/media-proxy/");
-const isMenuPage = (url) => url.pathname.startsWith("/m/");
+/* آدرس را بدون پیشوند استقرار برمی‌گرداند تا قواعد مسیر در هر دو حالت
+   (ریشه و زیرمسیر) یکسان کار کنند. */
+const routePath = (url) => {
+  const pathname = url.pathname;
+  if (BASE_PATH && (pathname === BASE_PATH || pathname.startsWith(`${BASE_PATH}/`))) {
+    return pathname.slice(BASE_PATH.length) || "/";
+  }
+  return pathname;
+};
+const isStaticAsset = (url) => {
+  const path = routePath(url);
+  return (
+    path.startsWith("/_next/static/") ||
+    path === "/favicon.svg" ||
+    path === "/favicon.ico" ||
+    path.startsWith("/icon-")
+  );
+};
+const isMedia = (url) => {
+  const path = routePath(url);
+  return path.startsWith("/media/") || path.startsWith("/api/media-proxy/");
+};
+const isMenuPage = (url) => routePath(url).startsWith("/m/");
 /* فقط منوی عمومی؛ هیچ API خصوصی مجاز به کش نیست */
-const isPublicMenuApi = (url) => url.pathname.startsWith("/api/public/menus/");
-const isPrivate = (url) =>
-  (url.pathname.startsWith("/api/") && !url.pathname.startsWith("/api/media-proxy/")) ||
-  url.pathname.startsWith("/panel") ||
-  url.pathname.startsWith("/login") ||
-  url.pathname.startsWith("/checkout") ||
-  url.pathname.startsWith("/order") ||
-  url.pathname.startsWith("/cart") ||
-  url.pathname.startsWith("/orders") ||
-  url.pathname.startsWith("/revenue") ||
-  url.pathname.startsWith("/visit") ||
-  url.pathname.startsWith("/club");
+const isPublicMenuApi = (url) => routePath(url).startsWith("/api/public/menus/");
+const isPrivate = (url) => {
+  const path = routePath(url);
+  return (
+    (path.startsWith("/api/") && !path.startsWith("/api/media-proxy/")) ||
+    path.startsWith("/panel") ||
+    path.startsWith("/login") ||
+    path.startsWith("/checkout") ||
+    path.startsWith("/order") ||
+    path.startsWith("/cart") ||
+    path.startsWith("/orders") ||
+    path.startsWith("/revenue") ||
+    path.startsWith("/visit") ||
+    path.startsWith("/club")
+  );
+};
 
 self.addEventListener("fetch", (event) => {
   const { request } = event;

@@ -5,6 +5,7 @@ import Opinions from "@/components/opinions";
    scroll-spy category tabs, product rows and the product detail sheet. */
 
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { withBase } from "@/lib/base-path";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
   CATS,
@@ -33,7 +34,6 @@ function Hero({ s }: { s: Store }) {
   return (
     <div className="ms-hero">
       {img ? (
-        // eslint-disable-next-line @next/next/no-img-element
         <img decoding="async" src={img} alt="" fetchPriority="high" />
       ) : (
         <span className={`ms-hero-ph tone tone-${s.tone}`} aria-hidden="true">
@@ -62,7 +62,6 @@ function ItemRow({ s, p, onOpen }: { s: Store; p: Product; onOpen: (p: Product) 
         </span>
         <span className={`ms-item-media tone tone-${s.tone}`}>
           {photo ? (
-            // eslint-disable-next-line @next/next/no-img-element
             <img className="media-photo" src={photo} alt="" loading="lazy" />
           ) : (
             <span className="product-symbol"><Ic n="pkg" /></span>
@@ -220,7 +219,7 @@ function StoreScreen({ s }: { s: Store }) {
           </div>
         </section>
 
-        <div className="shop-address">{s.featured&&<b>★ برگزیدهٔ جم‌لایف · </b>}{s.address} · <a href={'/map?shop='+s.slug}>نمایش روی نقشه</a> (نمونه)</div>
+        <div className="shop-address">{s.featured&&<b>★ برگزیدهٔ جم‌لایف · </b>}{s.address} · <a href={withBase("/map?shop=" + s.slug)}>نمایش روی نقشه</a> (نمونه)</div>
         <Opinions id={s.id}/>
         <div className="ms-quickstrip">
           <span><Ic n="truck" c="sm" /> {s.delivery ? `${deliveryEta(s)} · ${tomanT(fee)}` : "ارسال ندارد"}</span>

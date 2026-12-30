@@ -1429,12 +1429,13 @@
     font-size: 14px;
   }
   .commerce-view .ecosystem-card-copy small:not(.ecosystem-label) {
-    font-size: 11px;
+    /* متن فارسی زیر ۱۲px خوانا نیست */
+    font-size: 12px;
   }
   .commerce-view .ecosystem-card-more {
     margin-top: 0;
     padding-top: 0;
-    font-size: 10px;
+    font-size: 12px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -3109,3 +3110,68 @@
 .commerce-view dialog .category-all-link{width:100%;margin-top:15px}
 .commerce-view dialog .category-copy strong{white-space:normal;line-height:1.4}
 @media(max-width:560px){.commerce-view nav.wrap .merchant{display:none}.commerce-view nav.wrap{justify-content:space-between;gap:6px}.commerce-view nav.wrap button{font-size:clamp(11px,3.3vw,13px)}.commerce-view .wrap .hero p{max-width:140px}.commerce-view .wrap .hero .dots button:after{height:6px}.commerce-view .hero .dots button{width:7px}.commerce-view .hero .dots button.selected{width:18px}.commerce-view .top .cart{min-width:38px}.commerce-view .top{gap:7px}}
+
+/* =========================================================
+   خوانایی و کنتراست (اندازه‌گیری‌شده با Chromium در ۳۹۰px و ۱۲۸۰px)
+   ---------------------------------------------------------
+   متن فارسی در اندازه‌های زیر ۱۲px خیلی سخت خوانده می‌شود و برچسب
+   دسته‌ها روی موبایل به ۱۰٫۴px می‌رسید. کنتراست سفید روی سبز برند
+   (#008960) و روی نشان تخفیف (#ef4053) هم از حد ۴٫۵:۱ کمتر بود.
+   این بلوک فقط همان چند مورد را اصلاح می‌کند؛ بقیهٔ اندازه‌ها دست
+   نخورده‌اند تا چیدمان تغییر نکند.
+   ========================================================= */
+
+/* حداقل اندازهٔ متن برچسب دسته‌ها روی موبایل (قبلاً 10.45px) */
+.commerce-view .quickLinks button {
+  font-size: clamp(11.5px, 3.1vw, 13px);
+}
+
+/* متن‌های ریز کارت‌ها: زیرنویس، نشان‌ها و توضیح هیرو (قبلاً ۱۰–۱۱px) */
+.commerce-view .sub,
+.commerce-view .wrap .hero p,
+.commerce-view .ecosystem-card-copy .ecosystem-label,
+.commerce-view .ecosystem-card-more,
+.ms-badges > span {
+  font-size: 12px;
+}
+
+/* برچسب «ورود» کارت‌های اکوسیستم کمی بزرگ‌تر از حد خوانا بود */
+.commerce-view .ecosystem-card-more {
+  line-height: 1.5;
+}
+
+/* ارتفاع لمسی: دکمهٔ اصلی هیرو و انتخاب شهر (قبلاً ۳۴px و ۳۱px) */
+.commerce-view .wrap .hero .primary,
+.commerce-view .top .city {
+  min-height: 40px;
+}
+
+/* سفید روی سبز برند: 4.42:1 → 5.36:1 */
+.commerce-view {
+  --green: #007a56;
+}
+
+/* سفید روی نشان تخفیف: 3.80:1 → 4.58:1 */
+.commerce-view .discount,
+.commerce-view .wrap .discount {
+  background: #e02b40;
+}
+
+/* متادیتای کارت فروشگاه در جست‌وجو (قبلاً تا 8.8px) */
+.ms-meta,
+.ms-meta .ms-rate,
+.ms-meta small,
+.ms-rate small,
+.ms-cat,
+.ms-km {
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+/* برچسب‌های ناوبری پایین روی موبایل (قبلاً ۱۱px) */
+.commerce-view .bnav a,
+.commerce-view .bnav a span,
+.commerce-view .app-bottom-nav-in > a,
+.commerce-view .app-bottom-nav-in > button {
+  font-size: 12px;
+}

@@ -14,7 +14,6 @@ export default function ProductCard({ p, s }: { p: Product; s: Store }) {
     <div className="p-card">
       <button type="button" className={`p-thumb tone tone-${s.tone}`} aria-label={`جزئیات ${p.name}`}>
         {photo ? (
-          // eslint-disable-next-line @next/next/no-img-element
           <img className="media-photo" src={photo} alt="" loading="lazy" />
         ) : (
           <span className="product-symbol">

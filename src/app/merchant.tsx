@@ -146,7 +146,7 @@ function Builder({ shop: s, items }: { shop: Shop; items: Product[] }) {
           {menuActive(s) && (
             <>
               <QRCodeSVG value={url} marginSize={3} size={180} />
-              <a className="link" href={url} target="_blank">
+              <a className="link" href={url} target="_blank" rel="noopener noreferrer">
                 {url}
               </a>
               <button className="outline" onClick={() => window.print()}>

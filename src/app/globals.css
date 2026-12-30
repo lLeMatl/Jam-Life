@@ -3,9 +3,9 @@
 @import "@fontsource-variable/nunito";
 @config "../tailwind.config.ts";
 
-@font-face{font-family:Vazirmatn;src:url('/Jam-Life/fonts/Vazirmatn-400.woff2') format('woff2');font-style:normal;font-weight:400;font-display:swap}
-@font-face{font-family:Vazirmatn;src:url('/Jam-Life/fonts/Vazirmatn-600.woff2') format('woff2');font-style:normal;font-weight:600;font-display:swap}
-@font-face{font-family:Vazirmatn;src:url('/Jam-Life/fonts/Vazirmatn-800.woff2') format('woff2');font-style:normal;font-weight:800;font-display:swap}
+@font-face{font-family:Vazirmatn;src:url('/fonts/Vazirmatn-400.woff2') format('woff2');font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:Vazirmatn;src:url('/fonts/Vazirmatn-600.woff2') format('woff2');font-style:normal;font-weight:600;font-display:swap}
+@font-face{font-family:Vazirmatn;src:url('/fonts/Vazirmatn-800.woff2') format('woff2');font-style:normal;font-weight:800;font-display:swap}
 
 /* =========================================================
    جم لایف — استایل سراسری
@@ -456,7 +456,8 @@ main{min-height:calc(100vh - var(--header-h));padding-bottom:64px;overflow-x:cli
 .empty{padding:36px 20px;text-align:center;color:var(--ink-2)}
 .empty .e-ic{width:64px;height:64px;border-radius:18px;background:var(--surface-3);display:grid;place-items:center;margin:0 auto 14px;color:var(--ink-3)}
 .empty .e-ic svg{width:30px;height:30px}
-.empty b{display:block;color:var(--ink);font-size:16px;margin-bottom:4px}
+.empty b,.empty .e-title{display:block;color:var(--ink);font-size:16px;margin-bottom:4px;line-height:1.65;font-weight:700}
+.empty .e-title{letter-spacing:-.2px}
 .notice{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:12px;font-size:14px;line-height:1.65}
 .notice .ic{margin-top:2px;width:18px;height:18px}
 .notice.amber{background:var(--amber-soft);color:var(--amber)}

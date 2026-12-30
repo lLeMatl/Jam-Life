@@ -1,29 +1,122 @@
 # جم لایف — نسخهٔ ارتقایافته
 
-نسخهٔ فعال این بسته در همین پوشه است. مبنا: https://github.com/MrOsram/Jam-Life در 82ca67a233236eeefa8b198a9e1edc14eecd3872. فایل Original-Jam-Life.zip یک خروجی git archive از تمام فایل‌های نسخهٔ مبناست؛ برای اجرا نیازی به استخراج آن نیست. اگر برای بررسی آن را باز می‌کنید، بیرون از پوشهٔ فعلی استخراج کنید.
+جم لایف یک بازار محلی فارسی (RTL) برای شهر جم است: کاتالوگ فروشگاه‌ها، جست‌وجو و
+مقایسهٔ قیمت، سبد خرید، منوی دیجیتال با QR، پنل کسب‌وکار، باشگاه مشتریان و
+بازی‌های درون‌برنامه‌ای (جم‌پلی).
 
-## اجرای محلی
+مبنا: <https://github.com/MrOsram/Jam-Life> · بستهٔ حرفه‌ای
+`professional-jam-life-enhancement` در `82ca67a`.
 
-۱. Node.js 22 و PostgreSQL را نصب کنید و یک دیتابیس خالی برای برنامه بسازید.
-۲. در کنار package.json یک فایل .env بسازید. نمونهٔ تنظیم (مقادیر نمونه را عوض کنید):
+## دموی آنلاین
 
-    DATABASE_URL=postgresql://USER:PASSWORD@localhost:5432/jamlife
+<https://llematl.github.io/Jam-Life/>
 
-۳. در همان پوشه به ترتیب اجرا کنید:
+این آدرس خروجی استاتیک `main` است. گردش‌کار «Deploy demo to GitHub Pages»
+(`.github/workflows/pages.yml`) با هر push روی `main` بیلد را از نو می‌سازد و
+روی شاخهٔ `gh-pages` منتشر می‌کند؛ پس دمو هیچ‌وقت از کد عقب نمی‌ماند و کار
+دستی لازم نیست. برای اجرای همان خروجی روی رایانه:
 
-    npm ci
-    npx drizzle-kit push --config=drizzle.config.ts
-    npm run build
-    npm start
+```bash
+NEXT_PUBLIC_BASE_PATH=/Jam-Life npm run build:static
+NEXT_PUBLIC_BASE_PATH=/Jam-Life npm run serve:static   # http://localhost:4000/Jam-Life/
+```
 
-۴. نشانی http://localhost:3000 را باز کنید. مسیر /api/health اتصال به دیتابیس را بررسی می‌کند. برای توسعه از npm run dev استفاده کنید. برای اجرای تست‌ها با Node 22:
+---
 
-    node --loader ./tests/ts-loader.mjs --test tests/*.test.ts
+## اجرای سریع (حالت سرور، کامل)
 
-## امکانات و محدوده
+```bash
+npm ci
+cp .env.example .env          # DATABASE_URL را تنظیم کنید
+npx drizzle-kit push --config=drizzle.config.json
+npm run build && npm start    # http://localhost:3000
+```
 
-- بازار فارسی، جست‌وجو، دسته‌بندی و فیلتر، مقایسه قیمت، ذخیره در مرورگر، سبد خرید، حساب و سفارش از صفحهٔ اصلی و API بازار در دسترس‌اند.
-- فروشگاه‌های برچسب‌خورده با «نمونه» و قیمت‌ها و تصاویر آن‌ها نمایشی هستند. سفارش نمونه پرداخت و ارسال واقعی ندارد. اطلاعات شخصی حقیقی برای تست وارد نکنید.
-- توسعهٔ این نسخه بر بازار صفحهٔ اول، نمایش موبایل، تصاویر و کاتالوگ متمرکز است. مسیرهای دیگر نسخهٔ ریشه حفظ شده‌اند. بخش‌های وابسته به Django به‌صورت پیش‌فرض در حالت نمایشی هستند و حساب مجزایی از بازار ریشه دارند. سرویس‌های ثالث، پیامک و پرداخت واقعی تنظیم نشده‌اند. در صورت نیاز، سورس سرور Django و راهنمای اصلی در آرشیو مبنا موجودند.
-- تنظیمات حساس مانند JAM_ADMIN_SECRET و کلید سرویس‌ها را فقط روی سرور نگه دارید. پیش از استفادهٔ تجاری، امنیت و سرویس‌های خارجی را جداگانه بررسی و آزمایش کنید.
-- لینک دانلود سورس در پیش‌نمایش تنها در صورتی دیده می‌شود که فایل Jam-Life-Pro.zip داخل public باشد. برای استقرار خصوصی، هیچ آرشیو سورسی در public قرار ندهید.
+مسیرهای API، پنل، سلامت و دستیار منو در این حالت فعال‌اند:
+
+| مسیر | کار |
+| --- | --- |
+| `/api/market` | عملیات بازار (خواندن، ورود، سفارش، پنل) |
+| `/api/health` | بررسی اتصال پایگاه داده |
+| `/health` | آمادگی سرویس فرانت (بدون پایگاه داده) |
+| `/api/menu-assistant` | پیشنهاد منو از متن/عکس (اختیاری، پیش‌فرض خاموش) |
+| `/api/photo/[id]` | عکس محصولِ آپلودشدهٔ فروشنده |
+| `/api/studio`, `/api/opinions`, `/api/position` | استودیوی منو، نظرها، موقعیت پیک |
+
+## خروجی استاتیک (بدون سرور، برای GitHub Pages)
+
+```bash
+NEXT_PUBLIC_BASE_PATH=/Jam-Life npm run build:static
+NEXT_PUBLIC_BASE_PATH=/Jam-Life npm run serve:static   # http://localhost:4000/Jam-Life/
+```
+
+در این حالت فقط کاتالوگ نمایشی سرو می‌شود (`STATIC_EXPORT=1`) و route handlerها
+از بیلد کنار گذاشته می‌شوند، چون `output: "export"` نمی‌تواند POST داشته باشد.
+پوشهٔ `out/` را روی هر میزبان فایل‌محور (GitHub Pages، Netlify، Cloudflare Pages)
+بگذارید. `scripts/postbuild-static.mjs` تنها چیزهایی را که Next خودش پیشوند نمی‌زند
+(`url()` در CSS و styleهای درون‌خطی) بازنویسی می‌کند و اجرای دوباره‌اش بی‌خطر است.
+
+> اگر سایت روی ریشه سرو می‌شود، `NEXT_PUBLIC_BASE_PATH` را خالی بگذارید. هیچ مسیری
+> در کد به `/Jam-Life` گره نخورده است؛ همه از `withBase()` در
+> `src/lib/base-path.ts` عبور می‌کنند.
+
+---
+
+## متغیرهای محیطی
+
+| نام | پیش‌فرض | توضیح |
+| --- | --- | --- |
+| `DATABASE_URL` | — | اتصال PostgreSQL (بدون آن، برنامه در حالت نمایشی می‌ماند) |
+| `NEXT_PUBLIC_BASE_PATH` | خالی | زیرمسیر استقرار (`/Jam-Life`) |
+| `NEXT_PUBLIC_SITE_URL` | `http://localhost:3000` | مبنای canonical/OG/sitemap |
+| `STATIC_EXPORT` | خاموش | ساخت خروجی استاتیک |
+| `NEXT_PUBLIC_DEMO_MODE` | خودکار | نمایش کاتالوگ نمونه |
+| `JAM_ADMIN_SECRET` | — | ساخت کاربر مدیر (مقایسهٔ ثابت‌زمان) |
+| `JAM_MENU_AI` + `OPENAI_API_KEY` | خاموش | دستیار هوش مصنوعی منو |
+| `API_INTERNAL_URL` | — | پروکسی `/api/*` به Django |
+
+## دستورها
+
+```bash
+npm run dev         # توسعه
+npm run build       # بیلد سرور
+npm start           # اجرای بیلد
+npm run build:static# خروجی استاتیک + پس‌پردازش basePath
+npm run serve:static# پیش‌نمایش out/ با basePath
+npm run typecheck   # tsc --noEmit
+npm run lint        # eslint
+npm test            # تست‌ها (Node test runner + ts-loader)
+npm run verify      # همهٔ موارد بالا به‌ترتیب
+```
+
+## تست و کیفیت
+
+- ۹۶ تست واحد/رگرسیون با `node:test`؛ بدون وابستگی اضافه.
+- `npm run verify` ترکیب typecheck + lint + test + build است و در CI
+  (`.github/workflows/ci.yml`) هم اجرا می‌شود، همراه با بیلد استاتیک زیرمسیر.
+- هدرهای امنیتی (CSP، `nosniff`، `Referrer-Policy`، `Permissions-Policy`،
+  `frame-ancestors`) در حالت سرور از `next.config.ts` می‌آیند. در حالت استاتیک
+  این هدرها وظیفهٔ میزبان است (نمونهٔ Caddyfile در ریشهٔ آرشیو مبنا).
+
+## امنیت
+
+- رمزها با `scrypt` و نمک اختصاصی ذخیره و با `timingSafeEqual` مقایسه می‌شوند.
+- نشست‌ها کوکی `httpOnly` + `sameSite=lax` (+ `secure` روی HTTPS) هستند و شناسهٔ
+  نشست فقط به‌صورت SHA-256 در پایگاه داده نگه داشته می‌شود.
+- ورود و دستیار منو سقف تلاش دارند؛ نقشهٔ تلاش‌ها خودپاک‌شو است.
+- عکس محصول فقط از نوع jpeg/png/webp و زیر ۳ مگابایت سرو می‌شود.
+- `.env` و آرشیوهای سورس هرگز نباید در `public` یا گیت باشند.
+
+## محدودهٔ نسخهٔ نمایشی
+
+فروشگاه‌هایی که «نمونه» برچسب دارند دادهٔ نمایشی‌اند؛ پرداخت و ارسال واقعی ندارند.
+اطلاعات شخصی واقعی وارد نکنید.
+
+آرشیوهای مرجع (`jam-main (10).zip`، `professional-jam-life-enhancement (1).zip`،
+حدود ۱۰ مگابایت) از شاخهٔ جاری حذف شده‌اند تا کلون و CI سبک بمانند؛ برنامه هیچ
+وابستگی‌ای به آن‌ها نداشت. هر وقت لازم شد، از تاریخچه در دسترس‌اند:
+
+```bash
+git show e94125a:"jam-main (10).zip" > jam-main.zip
+git show e94125a:"professional-jam-life-enhancement (1).zip" > enhancement.zip
+```

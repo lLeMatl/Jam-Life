@@ -44,11 +44,54 @@ export default function LeafletMap({
         attributionControl: true,
         scrollWheelZoom: false,
       }).setView(center || [27.817, 52.326], 14);
-      clear = () => map.remove();
-      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      clear = () => {
+        if (degradeTimer) clearTimeout(degradeTimer);
+        map.remove();
+      };
+
+      /* اگر کاشی‌های OpenStreetMap در دسترس نباشند (آفلاین، فیلتر شبکه
+         یا سهمیهٔ سرور کاشی)، نقشه نباید به یک مستطیل سفید تبدیل شود:
+         نشانگرها و فهرست کنارش باید همچنان خوانا و قابل استفاده بمانند.
+         بنابراین بعد از چند خطای پیاپی یک پس‌زمینهٔ شبکه‌ای و یک پیام
+         کوتاه نشان می‌دهیم و کاشی‌ها را دست‌نخورده می‌گذاریم تا اگر
+         شبکه برگشت، خودشان جای پیام را بگیرند. */
+      let tileErrors = 0;
+      let tileLoaded = false;
+      let degradeTimer: ReturnType<typeof setTimeout> | undefined;
+      const stage = ref.current;
+      /* پیام بیرون از بوم نقشه و بالای آن می‌نشیند تا روی برچسب نشانگرها نیفتد. */
+      const shell = stage.parentElement;
+      const degrade = () => {
+        if (tileLoaded || !stage || !shell) return;
+        stage.classList.add("jam-leaflet--offline");
+        if (shell.querySelector(".jam-map-note")) return;
+        const note = document.createElement("p");
+        note.className = "jam-map-note";
+        note.dir = "rtl";
+        note.setAttribute("role", "status");
+        note.textContent =
+          "کاشی‌های آنلاین نقشه بارگذاری نشد؛ نشانگرها و فهرست فروشگاه‌ها کار می‌کنند.";
+        shell.insertBefore(note, stage);
+      };
+
+      const tiles = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
         attribution: "© OpenStreetMap contributors",
         maxZoom: 19,
       }).addTo(map);
+      tiles.on("tileload", () => {
+        tileLoaded = true;
+        if (degradeTimer) {
+          clearTimeout(degradeTimer);
+          degradeTimer = undefined;
+        }
+        stage?.classList.remove("jam-leaflet--offline");
+        shell?.querySelector(".jam-map-note")?.remove();
+      });
+      tiles.on("tileerror", () => {
+        tileErrors += 1;
+        if (tileErrors < 4 || degradeTimer || tileLoaded) return;
+        degradeTimer = setTimeout(degrade, 1500);
+      });
       if (center)
         L.circleMarker(center, { radius: 8, fillOpacity: 1 }).addTo(map);
       const coords: [number, number][] = [];
@@ -88,18 +131,21 @@ export default function LeafletMap({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [signature]);
   return (
-    <div
-      ref={ref}
-      dir="ltr"
-      className="jam-leaflet"
-      style={{
-        width: "100%",
-        height,
-        borderRadius: 18,
-        marginBlock: 15,
-        zIndex: 0,
-      }}
-      aria-label="نقشه تعاملی فروشگاه‌های جم"
-    />
+    <div className="jam-map-shell">
+      <div
+        ref={ref}
+        dir="ltr"
+        className="jam-leaflet"
+        style={{
+          width: "100%",
+          height,
+          position: "relative",
+          borderRadius: 18,
+          marginBlock: 15,
+          zIndex: 0,
+        }}
+        aria-label="نقشه تعاملی فروشگاه‌های جم"
+      />
+    </div>
   );
 }

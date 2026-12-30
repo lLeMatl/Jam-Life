@@ -9,7 +9,8 @@ test("category discovery keeps every catalog category and gives all-products a s
   assert.match(page, /{cats\.map\(\(category, index\)/);
   assert.match(page, /className="category-card"/);
   assert.match(page, /index === 9 \? \([\s\S]*?<LayoutGrid size=\{24\}/);
-  assert.match(page, /src=\{`\/cat\$\{index\}\.webp`\}/);
+  // The base-path helper keeps category art resolvable on both root and sub-path deployments.
+  assert.match(page, /src=\{withBase\(`\/cat\$\{index\}\.webp`\)\}/);
   assert.match(page, /className="category-all-link"/);
   assert.match(page, /همهٔ کالاها/);
   assert.match(page, /F\(\{ \.\.\.defaults, cat: index \}\)/);

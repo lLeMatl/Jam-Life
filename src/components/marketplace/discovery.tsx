@@ -27,6 +27,7 @@ import { useShell } from "../shell";
 import { STORES, storeImage, storeHref, type Store } from "@/lib/data";
 import { isDemoMode } from "@/lib/demo";
 import { fa, norm, tomanT } from "@/lib/format";
+import { withBase } from "@/lib/base-path";
 
 export function CityHeader() {
   const path = usePathname();
@@ -132,10 +133,10 @@ export function CityDiscovery({
   const { favs, toggleFav } = useJam();
   const [offset, setOffset] = useState(0);
   const covers: Record<string, string> = {
-    s3: "/Jam-Life/shop0.webp",
-    s2: "/Jam-Life/shop1.webp",
-    s1: "/Jam-Life/shop2.webp",
-    s4: "/Jam-Life/shop3.webp",
+    s3: withBase("/shop0.webp"),
+    s2: withBase("/shop1.webp"),
+    s1: withBase("/shop2.webp"),
+    s4: withBase("/shop3.webp"),
   };
   const rank = (s: Store) =>
     demo ? Object.keys(covers).indexOf(s.id) >>> 0 : 0;
@@ -156,13 +157,13 @@ export function CityDiscovery({
         <link
           rel="preload"
           as="image"
-          href="/Jam-Life/media/jam-town.webp"
+          href={withBase("/media/jam-town.webp")}
           media="(min-width: 721px)"
         />
         <link
           rel="preload"
           as="image"
-          href="/Jam-Life/media/jam-town.webp"
+          href={withBase("/media/jam-town.webp")}
           media="(max-width: 720px)"
         />
         <div className="city-art" aria-hidden="true" />

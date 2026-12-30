@@ -22,6 +22,7 @@ import Ic from "@/components/icons";
 import StoreCard from "./store-card";
 import ProductCard from "./product-card";
 import { ActiveOrderBanner, RepeatSection } from "./home-parts";
+import { withBase } from "@/lib/base-path";
 
 /* فروشگاه‌های پیشنهاد صفحهٔ اصلی — به ترتیب DOM مرجع: s8, s2, s4, s10 */
 const HOME_STORES = ["s8", "s2", "s4", "s10"];
@@ -35,10 +36,10 @@ const EVERYDAY: [string, string, string][] = [
 
 /* کارت‌های قصد خرید — مطابق nav.ux-intents مرجع */
 const INTENTS: { cls: string; cat: string; b: string; span: string; img: string }[] = [
-  { cls: "restaurant", cat: "restaurant", b: "غذا و نوشیدنی", span: "برای یک وعدهٔ دلچسب", img: "/Jam-Life/media/grill.webp" },
-  { cls: "market", cat: "market", b: "سوپرمارکت", span: "خریدهای روزانه و محلی", img: "/Jam-Life/media/produce.webp" },
-  { cls: "hyper", cat: "hyper", b: "هایپر و زنجیره‌ای", span: "افق کوروش، رفاه و بیشتر", img: "/Jam-Life/media/retail-oil.webp" },
-  { cls: "services", cat: "services", b: "خدمات محلی", span: "کارها را به متخصص بسپار", img: "/Jam-Life/media/laundry.webp" },
+  { cls: "restaurant", cat: "restaurant", b: "غذا و نوشیدنی", span: "برای یک وعدهٔ دلچسب", img: withBase("/media/grill.webp") },
+  { cls: "market", cat: "market", b: "سوپرمارکت", span: "خریدهای روزانه و محلی", img: withBase("/media/produce.webp") },
+  { cls: "hyper", cat: "hyper", b: "هایپر و زنجیره‌ای", span: "افق کوروش، رفاه و بیشتر", img: withBase("/media/retail-oil.webp") },
+  { cls: "services", cat: "services", b: "خدمات محلی", span: "کارها را به متخصص بسپار", img: withBase("/media/laundry.webp") },
 ];
 
 export function HomePage() {
@@ -85,7 +86,6 @@ export function HomePage() {
                 <Ic n="arrowL" c="sm" />
               </i>
             </div>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={it.img} alt="" loading="eager" />
           </Link>
         ))}
@@ -269,8 +269,7 @@ export function HomePage() {
       </section>
       <section className="v4-hero" aria-label="کشف جم">
         <div className="hero-main">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img decoding="async" src="/Jam-Life/media/home.webp" alt="برگر تازه با سبزیجات" fetchPriority="high" />
+          <img decoding="async" src={withBase("/media/home.webp")} alt="برگر تازه با سبزیجات" fetchPriority="high" />
           <div className="hero-shade" />
           <div className="hero-copy">
             <span className="eyebrow">
@@ -305,7 +304,6 @@ export function HomePage() {
         </div>
         <div className="hero-side">
           <Link href="/search?cat=market" className="daily-story">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
             <img loading="lazy" decoding="async" src={MEDIA.produce} alt="میوه و سبزیجات تازه" />
             <div>
               <span>از سبد تا درِ خانه</span>
@@ -350,7 +348,6 @@ export function HomePage() {
             return (
               <Link key={id} href={`/store/${id}`} className="everyday-card">
                 {storeImage(s) ? (
-                  // eslint-disable-next-line @next/next/no-img-element
                   <img src={storeImage(s) as string} alt="" loading="lazy" />
                 ) : (
                   <span className={`brand-monogram bm-${s.id}`} aria-hidden="true">{s.chainShort || brandMonogram(s)}</span>
@@ -414,7 +411,6 @@ export function HomePage() {
               مشاهده منوی نمونه <Ic n="arrowL" c="sm" />
             </Link>
             <div className="partner-mini">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={MEDIA.grill} alt="" loading="lazy" />
               <span>
                 رستوران سنتی نخل

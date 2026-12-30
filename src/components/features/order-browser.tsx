@@ -4,11 +4,12 @@ import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { Search, X, ArrowLeft, ShoppingBag } from "lucide-react";
 import { fa, norm } from "@/lib/format";
+import { withBase } from "@/lib/base-path";
 
 export function OrdersEmpty() {
   return (
     <section className="card jl-empty">
-      <img loading="lazy" decoding="async" src="/Jam-Life/media/order-bag.webp" alt="" width="232" />
+      <img loading="lazy" decoding="async" src={withBase("/media/order-bag.webp")} alt="" width="232" />
       <h2>هنوز سفارشی ثبت نکرده‌اید</h2>
       <p>
         از فروشگاه‌های جم سفارش دهید؛ وضعیت سفارش‌ها اینجا نمایش داده می‌شود.

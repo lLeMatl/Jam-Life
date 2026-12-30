@@ -62,6 +62,7 @@ import {
 import MapView from "./Map";
 import { Operations, Addresses, Orders, Rewards, Feedback } from "./operations";
 import { Merchant, MenuView } from "./merchant";
+import { withBase } from "@/lib/base-path";
 const featured = ["p301", "p206", "p101", "p409", "p307"];
 const slides = [
   [
@@ -231,9 +232,9 @@ export default function Page() {
     }
     try {
       V(JSON.parse(localStorage.saved || "[]"));
-      R(JSON.parse(localStorage.recent || "[]"));
-      C(JSON.parse(sessionStorage.cart || "[]"));
-      key.current = sessionStorage.cartKey || crypto.randomUUID();
+      R(JSON.parse(localStorage.getItem("recent") || "[]"));
+      C(JSON.parse(sessionStorage.getItem("cart") || "[]"));
+      key.current = sessionStorage.getItem("cartKey") || crypto.randomUUID();
     } catch {}
   }, []);
   useEffect(() => {
@@ -292,7 +293,7 @@ export default function Page() {
   function remember(id: string) {
     const ids = [id, ...recent.filter((x) => x !== id)].slice(0, 12);
     R(ids);
-    localStorage.recent = JSON.stringify(ids);
+    localStorage.setItem("recent", JSON.stringify(ids));
   }
   const product = (p: Product) => {
       pick(p.id);
@@ -337,8 +338,8 @@ export default function Page() {
     C(rows);
     key.current = crypto.randomUUID();
     try {
-      sessionStorage.cartKey = key.current;
-      sessionStorage.cart = JSON.stringify(rows);
+      sessionStorage.setItem("cartKey", key.current);
+      sessionStorage.setItem("cart", JSON.stringify(rows));
     } catch {
       notice("سبد تنها در همین صفحه نگهداری می‌شود");
     }
@@ -416,7 +417,7 @@ export default function Page() {
               {index === 9 ? (
                 <LayoutGrid size={24} aria-hidden="true" />
               ) : (
-                <img alt="" src={`/Jam-Life/cat${index}.webp`} loading="lazy" />
+                <img alt="" src={withBase(`/cat${index}.webp`)} loading="lazy" />
               )}
             </span>
             <span className="category-copy">
@@ -441,7 +442,11 @@ export default function Page() {
     const s = find(p.shop);
     return (
       <article className="card" key={p.id}>
-        <button onClick={() => product(p)} className="photo">
+        <button
+          onClick={() => product(p)}
+          className="photo"
+          aria-label={`تصویر ${p.name}`}
+        >
           <img src={p.img} alt={p.name} loading="lazy" />
           {p.old > 0 && (
             <b className="discount">
@@ -472,8 +477,12 @@ export default function Page() {
       km = distance(position, s);
     return (
       <article key={s.id} className="card">
-        <button className="photo" onClick={() => store(s)}>
-          <img alt="" src={p?.img || `/Jam-Life/cat${Math.min(s.cat, 8)}.webp`} />
+        <button
+          className="photo"
+          onClick={() => store(s)}
+          aria-label={`تصویر ${s.name}`}
+        >
+          <img alt={s.name} src={p?.img || withBase(`/cat${Math.min(s.cat, 8)}.webp`)} />
         </button>
         {favorite(s.id)}
         <div className="body">
@@ -855,7 +864,7 @@ export default function Page() {
             <section className="hero" aria-label="پیشنهادهای جم لایف">
               <img
                 className="scene"
-                src={["/Jam-Life/express.webp", "/Jam-Life/media/jam-life-market.webp", "/Jam-Life/media/jam-life-hero.webp"][slide]} fetchPriority="high"
+                src={[withBase("/express.webp"), withBase("/media/jam-life-market.webp"), withBase("/media/jam-life-hero.webp")][slide]} fetchPriority="high"
                 alt=""
               />
               <div className="copy" aria-live="polite">
@@ -886,7 +895,7 @@ export default function Page() {
             </section>
             <section className="quickLinks" aria-label="دسته‌بندی‌ها">
               {cats.map((name,i) => <button key={name} onClick={()=>{if(i===9){go("cats");return;} go("browse"); F({...defaults,cat:i});}}>
-                <span style={{backgroundColor:categoryTints[i]}}>{i===9 ? <LayoutGrid size={32}/> : <img src={`/Jam-Life/cat${i}.webp`} alt=""/>}</span>
+                <span style={{backgroundColor:categoryTints[i]}}>{i===9 ? <LayoutGrid size={32}/> : <img src={withBase(`/cat${i}.webp`)} alt=""/>}</span>
                 {i===9 ? "همه دسته‌ها" : name}
               </button>)}
             </section>
@@ -1050,7 +1059,7 @@ export default function Page() {
                           <a
                             className="outline"
                             href={maps(shop)}
-                            target="_blank"
+                            target="_blank" rel="noopener noreferrer"
                           >
                             مسیریابی
                           </a>
@@ -1249,32 +1258,32 @@ export default function Page() {
               <h2 id="ecosystem-title">بیشتر در دنیای جم‌لایف</h2>
               <p>سرگرمی، ارتباط و ابزارهای رشد کسب‌وکار؛ در تجربه‌ای یکپارچه برای شهر جم.</p>
             </div>
-            <a className="ecosystem-cta" href="/Jam-Life/business">
+            <a className="ecosystem-cta" href={withBase("/business")}>
               ویژهٔ کسب‌وکارها <ArrowLeft size={17} aria-hidden="true" />
             </a>
           </div>
           <div className="ecosystem-grid">
-            <a className="ecosystem-card" href="/Jam-Life/play">
+            <a className="ecosystem-card" href={withBase("/play")}>
               <span className="ecosystem-icon ecosystem-icon--play"><Gamepad2 aria-hidden="true" /></span>
               <span className="ecosystem-card-copy"><small className="ecosystem-label">سرگرمی</small><strong>بازی‌های جم</strong><small>چالش و رقابت با دوستان</small></span>
               <span className="ecosystem-card-more">ورود <ArrowUpLeft size={16} aria-hidden="true" /></span>
             </a>
-            <a className="ecosystem-card" href="/Jam-Life/club">
+            <a className="ecosystem-card" href={withBase("/club")}>
               <span className="ecosystem-icon ecosystem-icon--club"><Trophy aria-hidden="true" /></span>
               <span className="ecosystem-card-copy"><small className="ecosystem-label">جامعهٔ محلی</small><strong>باشگاه جم</strong><small>پروفایل و تجربه‌های اجتماعی</small></span>
               <span className="ecosystem-card-more">ورود <ArrowUpLeft size={16} aria-hidden="true" /></span>
             </a>
-            <a className="ecosystem-card" href="/Jam-Life/studio">
+            <a className="ecosystem-card" href={withBase("/studio")}>
               <span className="ecosystem-icon ecosystem-icon--studio"><QrCode aria-hidden="true" /></span>
               <span className="ecosystem-card-copy"><small className="ecosystem-label">ابزار دیجیتال</small><strong>استودیوی منو</strong><small>منوی دیجیتال و QR اختصاصی</small></span>
               <span className="ecosystem-card-more">ورود <ArrowUpLeft size={16} aria-hidden="true" /></span>
             </a>
-            <a className="ecosystem-card" href="/Jam-Life/subscriptions">
+            <a className="ecosystem-card" href={withBase("/subscriptions")}>
               <span className="ecosystem-icon ecosystem-icon--plans"><Sparkles aria-hidden="true" /></span>
               <span className="ecosystem-card-copy"><small className="ecosystem-label">امکانات ویژه</small><strong>اشتراک‌ها</strong><small>راهکارهای بیشتر برای کسب‌وکار</small></span>
               <span className="ecosystem-card-more">مشاهده <ArrowUpLeft size={16} aria-hidden="true" /></span>
             </a>
-            <a className="ecosystem-card" href="/Jam-Life/business">
+            <a className="ecosystem-card" href={withBase("/business")}>
               <span className="ecosystem-icon ecosystem-icon--business"><Store aria-hidden="true" /></span>
               <span className="ecosystem-card-copy"><small className="ecosystem-label">رشد کسب‌وکار</small><strong>مرکز کسب‌وکار</strong><small>مدیریت فروشگاه و ابزارهای رشد</small></span>
               <span className="ecosystem-card-more">ورود <ArrowUpLeft size={16} aria-hidden="true" /></span>
@@ -1286,7 +1295,7 @@ export default function Page() {
           <span>
             ویترین‌های «نمونه» و تصاویر آن‌ها نمایشی‌اند و فروش واقعی ندارند.
           </span>
-          {process.env.NEXT_PUBLIC_SHOW_DOWNLOAD === "true" && <a className="link" href="/Jam-Life/Jam-Life-Pro.zip" download><Download size={18}/> دانلود فایل پروژه</a>}
+          {process.env.NEXT_PUBLIC_SHOW_DOWNLOAD === "true" && <a className="link" href={withBase("/Jam-Life-Pro.zip")} download><Download size={18}/> دانلود فایل پروژه</a>}
           <button className="link" onClick={() => go("merchant")}>
             پنل کسب‌وکار
           </button>

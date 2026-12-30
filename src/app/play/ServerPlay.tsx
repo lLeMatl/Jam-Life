@@ -11,6 +11,7 @@ import { buildingArt } from "./building-art";
 import BaseField from "./BaseField";
 import { LevelUpNotice } from "./Phase2Screens";
 import "./jamplay.css";
+import { withBase } from "@/lib/base-path";
 
 /* Battle canvas fields are the heaviest part of the game and are needed only
    after the player joins a battle. Code-splitting keeps them out of the lobby
@@ -108,11 +109,11 @@ const UNIT_ART: Record<string, string> = {
 };
 
 function unitArt(key: string): string {
-  return `/Jam-Life/jamplay/unit-${UNIT_ART[key] || key}.webp`;
+  return withBase(`/jamplay/unit-${UNIT_ART[key] || key}.webp`);
 }
 
 function chestArt(kind: string): string {
-  return kind === "gold" ? "/Jam-Life/jamplay/art-chest.webp" : "/Jam-Life/jamplay/art-chest.webp";
+  return kind === "gold" ? withBase("/jamplay/art-chest.webp") : withBase("/jamplay/art-chest.webp");
 }
 
 function mergeProfile(base: Profile, patch: Partial<Profile>): Profile {
@@ -827,7 +828,7 @@ export default function ServerPlay({onGuest}: {onGuest: () => void}) {
         <header className="hud">
           <div className="hud-me">
             <span className="avatar" aria-label={`سطح ${fa(profile.level)}`}>
-              <img src="/Jam-Life/jamplay/art-hero.webp" alt="" width={42} height={42} decoding="async" />
+              <img src={withBase("/jamplay/art-hero.webp")} alt="" width={42} height={42} decoding="async" />
               <i className="lvl" aria-hidden="true">{fa(profile.level)}</i>
             </span>
             <span className="hud-name">
@@ -839,15 +840,15 @@ export default function ServerPlay({onGuest}: {onGuest: () => void}) {
           </div>
           <div className="hud-res">
             <span className="res" aria-label={`${fa(profile.coins)} سکه`}>
-              <img src="/Jam-Life/jamplay/art-vault.webp" alt="" className="ico-img" width={27} height={27} />
+              <img src={withBase("/jamplay/art-vault.webp")} alt="" className="ico-img" width={27} height={27} />
               <span aria-hidden="true" className="tnum">{fa(profile.coins)}</span>
             </span>
             <span className="res" aria-label={`${fa(profile.gems)} الماس`}>
-              <img src="/Jam-Life/jamplay/art-mine.webp" alt="" className="ico-img" width={27} height={27} />
+              <img src={withBase("/jamplay/art-mine.webp")} alt="" className="ico-img" width={27} height={27} />
               <span aria-hidden="true" className="tnum">{fa(profile.gems)}</span>
             </span>
             <span className="res" aria-label={`${fa(profile.trophies)} جام`}>
-              <img src="/Jam-Life/jamplay/art-trophy.webp" alt="" className="ico-img" width={27} height={27} />
+              <img src={withBase("/jamplay/art-trophy.webp")} alt="" className="ico-img" width={27} height={27} />
               <span aria-hidden="true" className="tnum">{fa(profile.trophies)}</span>
             </span>
           </div>
@@ -1165,13 +1166,13 @@ export default function ServerPlay({onGuest}: {onGuest: () => void}) {
                 </p>
                 <div className="r-rewards">
                   <span>
-                    <img src="/Jam-Life/jamplay/art-vault.webp" alt="" /> <b>+{fa(result.coins || 0)}</b>
+                    <img src={withBase("/jamplay/art-vault.webp")} alt="" /> <b>+{fa(result.coins || 0)}</b>
                   </span>
                   <span>
                     <Ic n="spark" /> <b>+{fa(result.xp || 0)}</b>
                   </span>
                   <span>
-                    <img src="/Jam-Life/jamplay/art-trophy.webp" alt="" />{" "}
+                    <img src={withBase("/jamplay/art-trophy.webp")} alt="" />{" "}
                     <b>
                       {(result.trophies || 0) >= 0 ? "+" : "−"}
                       {fa(Math.abs(result.trophies || 0))}
@@ -1232,7 +1233,7 @@ export default function ServerPlay({onGuest}: {onGuest: () => void}) {
             </div>
             <div className="sheet-b">
               <div className="ah-league" style={{ marginBottom: 12 }}>
-                <img src="/Jam-Life/jamplay/art-trophy.webp" alt="" style={{ width: 48 }} />
+                <img src={withBase("/jamplay/art-trophy.webp")} alt="" style={{ width: 48 }} />
                 <div style={{ flex: 1 }}>
                   <small className="muted">لیگ تو</small>
                   <b style={{ display: "block" }}>{league.name}</b>
@@ -1440,9 +1441,9 @@ function Lobby({
       </section>
 
       <section className="arena-hero">
-        <div className="ah-bg" style={{ backgroundImage: "url(/Jam-Life/jamplay/unit-arena.webp)" }} />
+        <div className="ah-bg" style={{ backgroundImage: `url(${withBase("/jamplay/unit-arena.webp")})` }} />
         <div className="ah-league">
-          <img src="/Jam-Life/jamplay/art-trophy.webp" alt="" />
+          <img src={withBase("/jamplay/art-trophy.webp")} alt="" />
           <div>
             <small>لیگ فعلی</small>
             <b>{league.name}</b>
@@ -1472,7 +1473,7 @@ function Lobby({
         </div>
         <div className="modes">
           <div className="mode">
-            <img src="/Jam-Life/jamplay/unit-arena.webp" alt="" />
+            <img src={withBase("/jamplay/unit-arena.webp")} alt="" />
             <div>
               <h3>آوردگاه</h3>
               <p>نبرد کارتی سه‌دقیقه‌ای؛ سه تاج ببر.</p>
@@ -1482,7 +1483,7 @@ function Lobby({
             </button>
           </div>
           <div className="mode">
-            <img src="/Jam-Life/jamplay/unit-ballista.webp" alt="" />
+            <img src={withBase("/jamplay/unit-ballista.webp")} alt="" />
             <div>
               <h3>محاصره</h3>
               <p>ارتش را بیرون دیوار پیاده کن و پایگاه را بشکن.</p>
@@ -1511,7 +1512,7 @@ function Lobby({
                 style={{ minWidth: 172 }}
               >
                 <span className="ri-ic">
-                  <img src="/Jam-Life/jamplay/art-trophy.webp" alt="" />
+                  <img src={withBase("/jamplay/art-trophy.webp")} alt="" />
                 </span>
                 <span>
                   <b>{item.name}</b>
@@ -2143,7 +2144,7 @@ function BuildingSheet({
           </div>
           <div className="cost-row">
             <span>
-              <img src="/Jam-Life/jamplay/art-vault.webp" alt="" className="ico-img" />
+              <img src={withBase("/jamplay/art-vault.webp")} alt="" className="ico-img" />
               <b>{fa(building.upgrade_cost)}</b>
             </span>
             <span>

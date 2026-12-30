@@ -1,4 +1,5 @@
 import { STORES, productPhoto } from "./data";
+import { withBase } from "@/lib/base-path";
 
 export const cats = [
   "رستوران",
@@ -149,15 +150,15 @@ function categoryOf(store: typeof STORES[number]) {
   if (store.tone === "cafe") return 2;
   return categoryIndex[store.cat] ?? 9;
 }
-const dealImages: Record<string,string> = {p301:"/Jam-Life/deal0.webp",p206:"/Jam-Life/deal1.webp",p101:"/Jam-Life/deal2.webp",p409:"/Jam-Life/deal3.webp",p307:"/Jam-Life/deal4.webp"};
+const dealImages: Record<string,string> = {p301:withBase("/deal0.webp"),p206:withBase("/deal1.webp"),p101:withBase("/deal2.webp"),p409:withBase("/deal3.webp"),p307:withBase("/deal4.webp")};
 const sourceImage = (cat: number) =>
   cat === 0
-    ? "/Jam-Life/media/jam-life-food.webp"
+    ? withBase("/media/jam-life-food.webp")
     : cat === 1 || cat === 3
-      ? "/Jam-Life/media/jam-life-market.webp"
+      ? withBase("/media/jam-life-market.webp")
       : cat === 9
-        ? "/Jam-Life/media/pastry.webp"
-        : ["", "", "/Jam-Life/media/coffee.webp", "", "/Jam-Life/media/fashion.webp", "/Jam-Life/cat5.webp", "/Jam-Life/cat6.webp", "/Jam-Life/media/home.webp", "/Jam-Life/media/laundry.webp"][cat];
+        ? withBase("/media/pastry.webp")
+        : ["", "", withBase("/media/coffee.webp"), "", withBase("/media/fashion.webp"), withBase("/cat5.webp"), withBase("/cat6.webp"), withBase("/media/home.webp"), withBase("/media/laundry.webp")][cat];
 
 // Use Jam-Life's existing local catalog as the reference storefront seed.
 // These stores and prices are explicitly demo data in src/lib/data.ts, so
