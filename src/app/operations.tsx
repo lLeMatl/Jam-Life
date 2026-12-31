@@ -13,6 +13,7 @@ import {
 } from "@/lib/market";
 import { Blank, Panel, useMarket, maps, call } from "./shared";
 import { useNowMs } from "@/lib/clock";
+import { unlockProgress } from "@/lib/demo-rewards";
 import MapView from "./Map";
 import { withBase } from "@/lib/base-path";
 export function Addresses() {
@@ -341,6 +342,10 @@ export function Feedback({
 export function Rewards() {
   const { d } = useMarket();
   const rules = d.rules;
+  const progress = unlockProgress(d.orders, d.unlocks, rules.minimum);
+  const progressShop = progress
+    ? d.shops.find((shop) => shop.id === progress.sid)?.name || "فروشگاه عضو"
+    : null;
   return (
     <section className="rewards-page" aria-label="بازی و جایزه">
       <header className="rewards-hero">
@@ -380,6 +385,25 @@ export function Rewards() {
               </>
             )}
           </div>
+          {progress && (
+            <div className="rewards-next">
+              <div className="rewards-next-head">
+                <span>پیشرفت تا فرصت بعدی</span>
+                <strong>{progressShop}</strong>
+              </div>
+              <div
+                className="rewards-next-bar"
+                role="progressbar"
+                aria-label={`پیشرفت تا فرصت خرید بعدی در ${progressShop}`}
+                aria-valuemin={0}
+                aria-valuemax={rules.minimum}
+                aria-valuenow={progress.spent}
+              >
+                <span style={{ width: `${Math.round((progress.spent / rules.minimum) * 100)}%` }} />
+              </div>
+              <p>فقط {money(rules.minimum - progress.spent)} تا فرصت خرید بعدی (تا {fa(rules.percent)}٪ تخفیف) در این فروشگاه مانده</p>
+            </div>
+          )}
           <div className="rewards-howto">
             <span className="rewards-section-label">چطور فرصت خرید بگیری؟</span>
             <ol className="rewards-steps">
@@ -392,7 +416,7 @@ export function Rewards() {
             <div className="rewards-unlocks">
               <strong><Check size={15} aria-hidden="true" /> فرصت‌های فعال</strong>
               {d.unlocks.map((id) => (
-                <span key={id}>{d.shops.find((shop) => shop.id === id)?.name || "فروشگاه عضو"}</span>
+                <span key={id}>{d.shops.find((shop) => shop.id === id)?.name || "فروشگاه عضو"} · تا {fa(rules.percent)}٪</span>
               ))}
             </div>
           )}

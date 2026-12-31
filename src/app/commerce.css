@@ -2594,7 +2594,7 @@
   font-variant-numeric: tabular-nums;
 }
 .commerce-view .rewards-wallet-total span {
-  color: #78877e;
+  color: #5c6f65;
   font-size: 12px;
 }
 .commerce-view .rewards-conversion {
@@ -2619,6 +2619,47 @@
 .commerce-view .rewards-conversion > strong span {
   padding-inline: 3px;
   color: #a78a4e;
+}
+.commerce-view .rewards-next {
+  margin-top: 16px;
+  padding: 14px 15px;
+  border: 1px solid #dcebe2;
+  border-radius: 15px;
+  background: #f4faf6;
+}
+.commerce-view .rewards-next-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+.commerce-view .rewards-next-head > span {
+  color: #16815e;
+  font-size: 12px;
+  font-weight: 800;
+}
+.commerce-view .rewards-next-head > strong {
+  color: #1d4934;
+  font-size: 13px;
+}
+.commerce-view .rewards-next-bar {
+  height: 9px;
+  margin-top: 10px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: #dcebe2;
+}
+.commerce-view .rewards-next-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #2ea36f, #13805b);
+}
+.commerce-view .rewards-next p {
+  margin: 9px 0 0;
+  color: #44594e;
+  font-size: 12.5px;
+  line-height: 1.8;
 }
 .commerce-view .rewards-howto {
   margin-top: 17px;
@@ -2652,7 +2693,7 @@
 }
 .commerce-view .rewards-empty-hint {
   margin: 0 0 14px;
-  color: #78877e;
+  color: #5c6f65;
   font-size: 12.5px;
   line-height: 1.8;
 }
