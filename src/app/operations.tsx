@@ -1,6 +1,6 @@
 "use client";
 import { useState, useEffect } from "react";
-import { ArrowLeft, Check, Clock3, Coins, Sparkles } from "lucide-react";
+import { ArrowLeft, Check, ChevronDown, Clock3, Coins, Gamepad2, Sparkles } from "lucide-react";
 import {
   fa,
   money,
@@ -348,7 +348,7 @@ export function Rewards() {
           <span className="rewards-eyebrow"><Sparkles size={15} aria-hidden="true" /> دنیای بازی و پاداش جم</span>
           <h2>بازی کن، سکه جمع کن</h2>
           <p>با خرید از فروشگاه‌های عضو سکه بگیر، موجودی سکه‌هایت را ببین و فرصت‌های خریدت را دنبال کن.</p>
-          <a className="rewards-more-games" href={withBase("/play")}>بازی‌های بیشتر در جم‌پلی <ArrowLeft size={17} aria-hidden="true" /></a>
+          <a className="rewards-more-games" href={withBase("/play")}><Gamepad2 size={17} aria-hidden="true" /> بازی‌های بیشتر در جم‌پلی <ArrowLeft size={17} aria-hidden="true" /></a>
         </div>
         <div className="rewards-balance-card">
           <span><Coins size={16} aria-hidden="true" /> موجودی کیف پول</span>
@@ -364,13 +364,29 @@ export function Rewards() {
             <div><span className="rewards-section-label">پاداش‌های تو</span><h3 id="rewards-wallet-title">کیف پول سکه</h3></div>
           </div>
           <div className="rewards-wallet-total"><strong>{fa(d.balance)}</strong><span>سکه</span></div>
+          {d.balance === 0 && (
+            <p className="rewards-empty-hint">هنوز سکه‌ای جمع نکردی؛ با خرید از فروشگاه‌های عضو، اولین سکه‌ها را بگیر.</p>
+          )}
           <div className="rewards-conversion">
-            <span>ارزش احتمالی سکه‌های تو</span>
-            <strong>{fa(d.balance)} سکه <span>≈</span> {money(rules.unit ? Math.round((d.balance / rules.unit) * rules.value) : 0)}</strong>
+            {d.balance > 0 ? (
+              <>
+                <span>ارزش احتمالی سکه‌های تو</span>
+                <strong>{fa(d.balance)} سکه <span>≈</span> {money(rules.unit ? Math.round((d.balance / rules.unit) * rules.value) : 0)}</strong>
+              </>
+            ) : (
+              <>
+                <span>نرخ تبدیل سکه</span>
+                <strong>هر {fa(rules.unit)} سکه <span>≈</span> {money(rules.value)}</strong>
+              </>
+            )}
           </div>
           <div className="rewards-howto">
             <span className="rewards-section-label">چطور فرصت خرید بگیری؟</span>
-            <p>سفارش کامل و تأییدشدهٔ بدون تخفیف از {money(rules.minimum)} در فروشگاه عضو، فرصت خرید بعدی تا {fa(rules.percent)}٪ را در همان فروشگاه فعال می‌کند.</p>
+            <ol className="rewards-steps">
+              <li><span aria-hidden="true">۱</span>سفارش کامل و تأییدشده را بدون تخفیف، از فروشگاه عضو ثبت کن</li>
+              <li><span aria-hidden="true">۲</span>مبلغ سفارش حداقل {money(rules.minimum)} باشد</li>
+              <li><span aria-hidden="true">۳</span>فرصت خرید بعدی تا {fa(rules.percent)}٪ در همان فروشگاه برایت فعال می‌شود</li>
+            </ol>
           </div>
           {d.unlocks.length > 0 && (
             <div className="rewards-unlocks">
@@ -381,7 +397,7 @@ export function Rewards() {
             </div>
           )}
           <details className="rewards-ledger">
-            <summary><span><Clock3 size={16} aria-hidden="true" /> گردش سکه</span><small>{fa(d.ledger.length)} تراکنش</small></summary>
+            <summary><span><Clock3 size={16} aria-hidden="true" /> گردش سکه</span><small>{fa(d.ledger.length)} تراکنش</small><ChevronDown className="rewards-ledger-chev" size={17} aria-hidden="true" /></summary>
             {!d.ledger.length ? (
               <p className="rewards-ledger-empty">هنوز تراکنشی ثبت نشده؛ با خرید از فروشگاه‌های عضو، گردش سکه‌هایت اینجا نمایش داده می‌شود.</p>
             ) : (
