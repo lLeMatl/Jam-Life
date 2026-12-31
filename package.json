@@ -12,7 +12,9 @@
     "test": "node --loader ./tests/ts-loader.mjs --test tests/*.test.ts",
     "test:one": "node --loader ./tests/ts-loader.mjs --test",
     "verify": "npm run typecheck && npm run lint && npm test && npm run build",
-    "assets:cats": "node scripts/build-category-thumbs.mjs"
+    "assets:cats": "node scripts/build-category-thumbs.mjs",
+    "play:audit": "node scripts/play/audit.mjs",
+    "test:play": "node scripts/play/audit.mjs --quick"
   },
   "dependencies": {
     "@fontsource-variable/nunito": "^5.3.1",
