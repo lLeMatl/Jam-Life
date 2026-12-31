@@ -36,6 +36,12 @@ test("rewards hub is wallet-only: no memory game, games live in Jam-Play", () =>
   // Jam-Play CTA carries a gamepad icon; ledger discloses with a chevron.
   assert.match(component, /<Gamepad2/);
   assert.match(component, /rewards-ledger-chev/);
+  // Forward-framed progress toward the next unlock (closest shop).
+  assert.match(component, /unlockProgress\(d\.orders, d\.unlocks, rules\.minimum\)/);
+  assert.match(component, /className="rewards-next"/);
+  assert.match(component, /role="progressbar"/);
+  assert.match(component, /تا فرصت خرید بعدی/);
+  assert.match(css, /\.rewards-next-bar > span/);
 });
 
 test("wallet and hero keep accessible controls and responsive cards", () => {
