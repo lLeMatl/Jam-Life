@@ -25,6 +25,17 @@ test("rewards hub is wallet-only: no memory game, games live in Jam-Play", () =>
   // which looked like a balance the user never had.
   assert.match(component, /ارزش احتمالی سکه‌های تو/);
   assert.match(component, /d\.balance \/ rules\.unit/);
+  // Zero-balance state: explicit rate + a first-coins hint instead of a
+  // bare "۰ سکه ≈ ۰ تومان" shown three times on the page.
+  assert.match(component, /نرخ تبدیل سکه/);
+  assert.match(component, /d\.balance === 0/);
+  assert.match(component, /className="rewards-empty-hint"/);
+  // How-to is three numbered steps, not a wall of text.
+  assert.match(component, /<ol className="rewards-steps">/);
+  assert.doesNotMatch(component, /سفارش کامل و تأییدشدهٔ بدون تخفیف از/);
+  // Jam-Play CTA carries a gamepad icon; ledger discloses with a chevron.
+  assert.match(component, /<Gamepad2/);
+  assert.match(component, /rewards-ledger-chev/);
 });
 
 test("wallet and hero keep accessible controls and responsive cards", () => {
@@ -36,6 +47,9 @@ test("wallet and hero keep accessible controls and responsive cards", () => {
   assert.match(css, /\.commerce-view \.rewards-ledger summary:focus-visible/);
   assert.match(css, /\.commerce-view \.rewards-more-games:focus-visible/);
   assert.match(css, /prefers-reduced-motion: reduce/);
+  assert.match(css, /\.rewards-steps li > span/);
+  assert.match(css, /\.rewards-ledger\[open\] \.rewards-ledger-chev/);
+  assert.doesNotMatch(css, /\.rewards-howto p/);
   // Dead challenge styles must not come back.
   assert.doesNotMatch(css, /\.rewards-board|\.rewards-game-start|\.rewards-challenge/);
 });
