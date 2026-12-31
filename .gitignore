@@ -21,3 +21,6 @@ _gen/
 .DS_Store
 Thumbs.db
 *.log
+
+# خروجی ممیزی Chromium جم‌پلی
+artifacts/

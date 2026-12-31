@@ -45,3 +45,37 @@ jobs:
         env:
           NEXT_PUBLIC_BASE_PATH: /Jam-Life
           NEXT_PUBLIC_SITE_URL: https://llematl.github.io
+
+  # ممیزی گیم‌پلی با Chromium واقعی (headless): نبرد جم‌پلی و چوب‌شکن تا
+  # امتیاز/ذخیره‌سازی/کیف پول بازی می‌شوند. باینری Chromium از tarball npm
+  # (@sparticuz/chromium) می‌آید و دانلود مرورگر لازم نیست.
+  play-chromium:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Static export build (GitHub Pages layout)
+        run: npm run build:static
+        env:
+          NEXT_PUBLIC_BASE_PATH: /Jam-Life
+          NEXT_PUBLIC_SITE_URL: https://llematl.github.io
+
+      - name: Chromium gameplay audit (quick)
+        run: npm run test:play
+
+      - name: Upload audit artifacts on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: play-chromium-audit
+          path: artifacts/play-audit
+          if-no-files-found: ignore

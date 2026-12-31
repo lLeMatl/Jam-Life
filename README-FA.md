@@ -86,6 +86,8 @@ npm run serve:static# پیش‌نمایش out/ با basePath
 npm run typecheck   # tsc --noEmit
 npm run lint        # eslint
 npm test            # تست‌ها (Node test runner + ts-loader)
+npm run play:audit  # ممیزی واقعی گیم‌پلی با Chromium (نیازمند build:static)
+npm run test:play   # همان ممیزی در حالت سریع — برای CI
 npm run verify      # همهٔ موارد بالا به‌ترتیب
 npm run assets:cats # بازسازی بندانگشتی‌های مربع دسته‌بندی‌ها
 ```
