@@ -66,6 +66,25 @@ test("chop frame hands keyboard focus to the game and offers fullscreen", () => 
   assert.match(gameFrame, /تمام‌صفحه/);
 });
 
+test("play loader can never trap the page and assets preload from the manifest", () => {
+  assert.match(bridgeCss, /\.local-play \.jp-loader\{[^}]*pointer-events:none/);
+  assert.match(playPage, /preloadAssets/);
+  assert.match(playPage, /cityPlayManifest\.shell/);
+  // onLoad lost-race: already-complete frame is detected at mount
+  assert.match(playPage, /readyState === "complete"/);
+  assert.match(playPage, /event\.key === "f"/);
+});
+
+test("chop frame supports F fullscreen and contains overscroll", () => {
+  assert.match(gameFrame, /event\.key !== "f"/);
+  assert.match(gameFrame, /requestFullscreen/);
+  const chopCss = read("src/app/play/chub-shekan/style.css");
+  assert.match(chopCss, /overscroll-behavior-y:contain/);
+  // mobile frame must end above the fixed bottom nav or the چپ/راست
+  // controls sit underneath it (found by touch probe hitting the nav)
+  assert.match(chopCss, /calc\(100dvh - 390px\)/);
+});
+
 test("cityplay iframe is sandboxed without top-navigation or popups", () => {
   const sandboxAttr = playPage.match(/sandbox="([^"]+)"/)?.[1] ?? "";
   assert.equal(sandboxAttr, "allow-scripts allow-same-origin allow-forms");
@@ -98,6 +117,12 @@ test("chromium audit gates gameplay, FPS and the storage bridge", () => {
   assert.match(audit, /classic-guest-return/);
   assert.match(audit, /FPS_FAIL/);
   assert.match(audit, /fpsWarnings/);
+  assert.match(audit, /scenarioCityTabs/);
+  assert.match(audit, /city-chop-opened/);
+  assert.match(audit, /siege-deployed/);
+  assert.match(audit, /fullscreen-button/);
+  assert.match(audit, /chub-mobile-played/);
+  assert.match(audit, /durationMs/);
   assert.match(pkg.scripts["play:audit"], /scripts\/play\/audit\.mjs/);
   assert.match(pkg.scripts["test:play"], /--quick/);
 });

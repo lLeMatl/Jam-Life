@@ -90,6 +90,27 @@ export default function GameFrame() {
     const onFullChange = () =>
       setFull(document.fullscreenElement === stageEl);
     document.addEventListener("fullscreenchange", onFullChange);
+    /* F toggles fullscreen from the page too (keys pressed before the frame
+       has focus land here; A/D/arrows still belong to the game itself). */
+    const onKey = (event: KeyboardEvent) => {
+      if (event.repeat || event.metaKey || event.ctrlKey || event.altKey) return;
+      const target = event.target;
+      if (
+        target instanceof HTMLElement &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.tagName === "SELECT" ||
+          target.isContentEditable)
+      )
+        return;
+      if (event.key !== "f" && event.key !== "F") return;
+      if (document.fullscreenElement === stageEl) {
+        void document.exitFullscreen().catch(() => undefined);
+      } else {
+        void stageEl?.requestFullscreen().catch(() => undefined);
+      }
+    };
+    window.addEventListener("keydown", onKey);
     window.addEventListener("message", receive);
     const retries = [400, 1200, 2500].map((ms) =>
       window.setTimeout(sendInitNow, ms),
@@ -98,6 +119,7 @@ export default function GameFrame() {
       retries.forEach((t) => window.clearTimeout(t));
       stageEl?.removeEventListener("pointerdown", focusFrame);
       document.removeEventListener("fullscreenchange", onFullChange);
+      window.removeEventListener("keydown", onKey);
       window.removeEventListener("message", receive);
     };
   }, []);
