@@ -26,7 +26,10 @@ const QUICK = args.includes("--quick");
 const OUT_DIR =
   process.env.PLAY_OUT_DIR || join(process.cwd(), "artifacts", "play-audit");
 const EXTERNAL_BASE = process.env.PLAY_BASE_URL?.replace(/\/$/, "");
-const FPS_MIN = 45;
+/* نوار FPS: زیر ۳۰ شکست سخت است؛ ۳۰ تا ۴۴ فقط هشدار (SwiftShader روی CPU
+   در CI/headless ذاتاً نوسان دارد و دستگاه واقعی GPU دارد). */
+const FPS_FAIL = 30;
+const FPS_WARN = 45;
 
 const TYPES = {
   ".html": "text/html; charset=utf-8",
@@ -120,7 +123,7 @@ function attachCollectors(page, log, baseUrl) {
   });
 }
 
-async function measureFps(frame, seconds = 3) {
+async function measureFps(frame, seconds = 2) {
   try {
     return await frame.evaluate(
       (s) =>
@@ -188,6 +191,8 @@ function baseLog(name, viewport) {
     aborted: [],
     externalHosts: new Set(),
     fps: {},
+    fpsWarnings: [],
+    skipped: null,
     longTasks: {},
     overflowX: false,
     smallTargets: [],
@@ -220,10 +225,14 @@ async function finalizeLog(page, log, failures) {
   failIf(log.failedResponses.length > 0, `failedResponses: ${log.failedResponses[0] || ""}`);
   failIf(log.overflowX, "horizontal overflow");
   for (const [key, fps] of Object.entries(log.fps)) {
-    if (fps !== null && fps < FPS_MIN) failures.push(`[${log.name}] FPS ${key}=${fps} < ${FPS_MIN}`);
+    if (fps === null) continue;
+    if (fps < FPS_FAIL) failures.push(`[${log.name}] FPS ${key}=${fps} < ${FPS_FAIL}`);
+    else if (fps < FPS_WARN) log.fpsWarnings.push(`FPS ${key}=${fps} (هشدار: زیر ${FPS_WARN})`);
   }
-  for (const [label, ok] of Object.entries(log.checks)) {
-    if (!ok) failures.push(`[${log.name}] check failed: ${label}`);
+  if (!log.skipped) {
+    for (const [label, ok] of Object.entries(log.checks)) {
+      if (!ok) failures.push(`[${log.name}] check failed: ${label}`);
+    }
   }
 }
 
@@ -259,18 +268,54 @@ async function scenarioPlay(browser, baseUrl, name, viewportOpts, failures, logs
     }
     log.checks["battle-screen"] = battle.text.includes("کارتت رو انتخاب کن");
     if (battle.frame) {
-      // انتخاب اولین کارت و استقرار وسط زمین حریف
-      await battle.frame.getByText("نگهبان سنگی").first()
+      // استقرار دقیق کارت (قبلاً چک ضعیفِ «متن صفحه هست» بود و کلیک وسط
+      // زمینِ حریف عملاً هیچ‌وقت استقرار نمی‌داد):
+      // ۱) اولین کارت دست (.b-card) را کلیک کن → کلاس sel می‌گیرد.
+      // ۲) روی نیمهٔ خودیِ canvas (پایین، ۷۲٪) بزن.
+      // ۳) سیگنال قطعی: دست می‌چرخد (کارت بعدی از صف می‌آید) یا اکسیر می‌افتد.
+      const freshCity = () =>
+        page.frames().find((f) => f.url().includes("cityplay")) ?? battle.frame;
+      const handState = async () =>
+        freshCity().evaluate(() => {
+          const first = document.querySelector(".b-card");
+          const elixirEl = document.querySelector(".elixir i");
+          return {
+            firstText: first?.innerText.replace(/\s+/g, " ").trim() ?? "",
+            selected: Boolean(document.querySelector(".b-card.sel")),
+            elixir: elixirEl ? Number.parseFloat(elixirEl.style.width || "NaN") : null,
+          };
+        }).catch(() => null);
+      const before = await handState();
+      await freshCity().locator(".b-card").first()
         .click({ timeout: 8000 }).catch(() => {});
-      const box = await battle.frame.locator("body").boundingBox().catch(() => null);
-      if (box) {
-        await page.mouse.click(box.x + box.width / 2, box.y + box.height * 0.42);
+      let selected = false;
+      for (let i = 0; i < 10 && !selected; i++) {
+        selected = Boolean((await handState())?.selected);
+        if (!selected) await page.waitForTimeout(400);
       }
-      await page.waitForTimeout(1800);
-      log.checks["battle-deployed"] = await battle.frame
-        .evaluate(() => document.body.innerText.length > 50).catch(() => false);
-      log.fps["cityplay"] = await measureFps(battle.frame);
-      log.longTasks["cityplay"] = await longTaskCount(battle.frame);
+      log.checks["battle-card-selected"] = selected;
+      const cbox = await freshCity().locator("canvas").first()
+        .boundingBox().catch(() => null);
+      if (cbox) {
+        const x = cbox.x + cbox.width / 2;
+        const y = cbox.y + cbox.height * 0.72;
+        if (viewportOpts.isMobile) await page.touchscreen.tap(x, y).catch(() => {});
+        else await page.mouse.click(x, y);
+      }
+      let deployed = false;
+      for (let i = 0; i < 12 && !deployed; i++) {
+        const now = await handState();
+        if (now) {
+          const rotated = before?.firstText && now.firstText !== before.firstText;
+          const spent = before?.elixir != null && now.elixir != null &&
+            now.elixir < before.elixir - 8;
+          deployed = Boolean(!now.selected && (rotated || spent));
+        }
+        if (!deployed) await page.waitForTimeout(500);
+      }
+      log.checks["battle-deployed"] = deployed;
+      log.fps["cityplay"] = await measureFps(freshCity());
+      log.longTasks["cityplay"] = await longTaskCount(freshCity());
     }
   }
   const shot2 = join(OUT_DIR, `${name}-battle.png`);
@@ -374,10 +419,15 @@ async function scenarioChub(browser, baseUrl, name, viewportOpts, failures, logs
           return typeof v === "string" && /^\d{1,15}$/.test(v) && Number(v) > 0;
         })
         .catch(() => false);
-      // کیف پول نمایشی: سکه باید از امتیاز ساخته شود
+      // کیف پول: در دمو سکهٔ نمایشی از امتیاز ساخته می‌شود؛ در سرور واقعی
+      // مهمان به‌جای موجودی، دعوت به ورود می‌بیند (WalletStatus/RealWallet).
+      // هر دو رفتار عمدی‌اند — زنجیرهٔ امتیاز→ذخیره‌سازی بالا جداگانه چک شد.
       const walletText = await page.evaluate(() => document.body.innerText).catch(() => "");
       const wm = walletText.match(/([0-9۰-۹٬]+)\s*سکه/);
-      log.checks["chub-wallet-coins"] = wm ? Number(toEnDigits(wm[1])) > 0 : false;
+      const demoCoins = wm ? Number(toEnDigits(wm[1])) > 0 : false;
+      const loginGated = walletText.includes("وارد حساب شو");
+      log.checks["chub-wallet-coins"] = demoCoins || loginGated;
+      log.walletMode = demoCoins ? "demo-coins" : loginGated ? "login-gated" : "unknown";
     } else {
       // موبایل: تپ چپ/راست صفحهٔ بازی
       const frBox = await page.locator(".chop-frame").boundingBox().catch(() => null);
@@ -402,6 +452,68 @@ async function scenarioChub(browser, baseUrl, name, viewportOpts, failures, logs
   await ctx.close();
 }
 
+/**
+ * سناریوی ServerPlay کلاسیک (بازی آنلاین): فقط در بیلد سرور با
+ * NEXT_PUBLIC_DEMO_MODE=false دکمه‌اش هست؛ در خروجی استاتیک/دمو به‌درستی
+ * skip می‌شود (شکست نیست). بدون ورود، کل سطح کلاسیک همین است: گیت ورود و
+ * دکمهٔ «بازی محلی بدون ورود» که به جم‌پلی برمی‌گردد.
+ */
+async function scenarioClassic(browser, baseUrl, failures, logs) {
+  const log = baseLog("classic-server", { width: 1280, height: 900 });
+  const { ctx, page } = await newObservedPage(browser, baseUrl, log, {
+    viewport: { width: 1280, height: 900 },
+  });
+  await page.goto(`${baseUrl}/play/`, { waitUntil: "load", timeout: 60000 });
+  await page.waitForTimeout(2500);
+  const marketBtn = page.getByRole("button", { name: /بازار جم/ }).first();
+  if ((await marketBtn.count().catch(() => 0)) === 0) {
+    log.skipped = "دکمهٔ بازار پیدا نشد";
+    await finalizeLog(page, log, failures);
+    logs.push(log);
+    await ctx.close();
+    return;
+  }
+  await marketBtn.click({ timeout: 8000 }).catch(() => {});
+  await page.waitForTimeout(700);
+  const classicBtn = page.getByRole("button", { name: /بازی آنلاین/ });
+  if ((await classicBtn.count().catch(() => 0)) === 0) {
+    log.skipped = "بازی آنلاین در این بیلد نیست (دمو/استاتیک) — درست است";
+    const shot = join(OUT_DIR, "classic-skipped.png");
+    await page.screenshot({ path: shot }).catch(() => {});
+    log.screenshots.push(shot);
+    await finalizeLog(page, log, failures);
+    logs.push(log);
+    await ctx.close();
+    return;
+  }
+  await classicBtn.click({ timeout: 8000 }).catch(() => {});
+  let gate = false;
+  for (let i = 0; i < 30 && !gate; i++) {
+    gate = await page.evaluate(() =>
+      document.body.innerText.includes("بازی محلی بدون ورود"),
+    ).catch(() => false);
+    if (!gate) await page.waitForTimeout(500);
+  }
+  log.checks["classic-gate"] = gate;
+  const shot1 = join(OUT_DIR, "classic-gate.png");
+  await page.screenshot({ path: shot1 }).catch(() => {});
+  log.screenshots.push(shot1);
+  await page.getByRole("button", { name: /بازی محلی بدون ورود/ })
+    .click({ timeout: 8000 }).catch(() => {});
+  let back = false;
+  for (let i = 0; i < 24 && !back; i++) {
+    back = page.frames().some((f) => f.url().includes("cityplay"));
+    if (!back) await page.waitForTimeout(500);
+  }
+  log.checks["classic-guest-return"] = back;
+  const shot2 = join(OUT_DIR, "classic-back.png");
+  await page.screenshot({ path: shot2 }).catch(() => {});
+  log.screenshots.push(shot2);
+  await finalizeLog(page, log, failures);
+  logs.push(log);
+  await ctx.close();
+}
+
 async function main() {
   mkdirSync(OUT_DIR, { recursive: true });
   const { baseUrl, close } = await serveOut();
@@ -419,6 +531,7 @@ async function main() {
         { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }, failures, logs);
       await scenarioChub(browser, baseUrl, "chub-mobile",
         { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }, failures, logs, true);
+      await scenarioClassic(browser, baseUrl, failures, logs);
     }
   } finally {
     await browser.close().catch(() => {});
@@ -431,13 +544,15 @@ async function main() {
     baseUrl,
     browser: { version, source },
     quick: QUICK,
-    fpsMin: FPS_MIN,
+    fpsFailBelow: FPS_FAIL,
+    fpsWarnBelow: FPS_WARN,
     scenarios: logs.map((l) => ({
       ...l,
       externalHosts: l.externalHosts,
       screenshots: l.screenshots.map((s) => s.replace(process.cwd(), ".")),
     })),
     failures,
+    warnings: logs.flatMap((l) => (l.fpsWarnings || []).map((w) => `[${l.name}] ${w}`)),
     passed: failures.length === 0,
   };
   writeFileSync(join(OUT_DIR, "report.json"), JSON.stringify(report, null, 2));
@@ -460,6 +575,12 @@ async function main() {
       ? `## شکست‌ها\n${failures.map((f) => `- ${f}`).join("\n")}`
       : "## شکست‌ها\nهیچ‌کدام 🎉",
     "",
+    ...(report.warnings.length
+      ? [`## هشدارها`, ...report.warnings.map((w) => `- ${w}`), ""]
+      : []),
+    ...(report.scenarios.filter((sc) => sc.skipped).length
+      ? [`## سناریوهای ردشده (skip)`, ...report.scenarios.filter((sc) => sc.skipped).map((sc) => `- ${sc.name}: ${sc.skipped}`), ""]
+      : []),
     "جزئیات کامل در report.json؛ اسکرین‌شات‌ها کنار همین فایل‌اند.",
     "",
   ].join("\n");

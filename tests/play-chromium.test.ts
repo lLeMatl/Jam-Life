@@ -91,6 +91,13 @@ test("chromium audit gates gameplay, FPS and the storage bridge", () => {
   assert.match(audit, /chub-storage-bridge/);
   assert.match(audit, /chub-wallet-coins/);
   assert.match(audit, /battle-screen/);
+  assert.match(audit, /battle-card-selected/);
+  assert.match(audit, /\.b-card\.sel/);
+  assert.match(audit, /scenarioClassic/);
+  assert.match(audit, /classic-gate/);
+  assert.match(audit, /classic-guest-return/);
+  assert.match(audit, /FPS_FAIL/);
+  assert.match(audit, /fpsWarnings/);
   assert.match(pkg.scripts["play:audit"], /scripts\/play\/audit\.mjs/);
   assert.match(pkg.scripts["test:play"], /--quick/);
 });
