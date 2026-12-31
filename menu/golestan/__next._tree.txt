@@ -1,6 +1,6 @@
 :HL["/Jam-Life/_next/static/chunks/41iwpli5pr7ls.css","style"]
 :HL["/Jam-Life/_next/static/chunks/40m1qj94q9a1f.css","style"]
-:HL["/Jam-Life/_next/static/chunks/0t96u0m5091a_.css","style"]
+:HL["/Jam-Life/_next/static/chunks/1smfkknfp77dl.css","style"]
 :HC["/",""]
 :HL["/Jam-Life/fonts/Vazirmatn-400.woff2","font",{"crossOrigin":"anonymous","type":"font/woff2"}]
 :HL["/Jam-Life/fonts/Vazirmatn-600.woff2","font",{"crossOrigin":"anonymous","type":"font/woff2"}]
@@ -8,4 +8,4 @@
 3:[["children",{"s":"__PAGE__","h":160}]]
 2:[["children",{"s":{"n":"slug","t":"d","k":"golestan","s":[]},"h":96,"c":"$Q3"}]]
 1:[["children",{"s":"menu","h":96,"c":"$Q2"}]]
-0:{"b":"Uug_yCO6vG4ma63Oh7vG5","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"tvdYSY6EdNI-BEFoMAVMY","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
