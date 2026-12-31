@@ -454,8 +454,8 @@ export function Rewards() {
           </div>
           <div className="rewards-wallet-total"><strong>{fa(d.balance)}</strong><span>سکه</span></div>
           <div className="rewards-conversion">
-            <span>ارزش احتمالی سکه‌ها</span>
-            <strong>{fa(rules.unit)} سکه <span>≈</span> {money(rules.value)}</strong>
+            <span>ارزش احتمالی سکه‌های تو</span>
+            <strong>{fa(d.balance)} سکه <span>≈</span> {money(rules.unit ? Math.round((d.balance / rules.unit) * rules.value) : 0)}</strong>
           </div>
           <div className="rewards-howto">
             <span className="rewards-section-label">چطور فرصت خرید بگیری؟</span>

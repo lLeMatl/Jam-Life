@@ -1324,7 +1324,7 @@ export default function Page() {
           </button>
         </footer>
       </main>
-      <aside>
+      <aside className="commerce-bottom-nav">
         {[
           ...links.slice(0, 2),
           ["cart", "سبد خرید", ShoppingCart],
