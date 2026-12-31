@@ -6,17 +6,20 @@ const component = readFileSync(new URL("../src/app/operations.tsx", import.meta.
 const css = readFileSync(new URL("../src/app/commerce.css", import.meta.url), "utf8");
 const mainPage = readFileSync(new URL("../src/app/page.tsx", import.meta.url), "utf8");
 
-test("rewards hub retains memory-game, coin reward and wallet behavior", () => {
-  assert.match(component, /call\("game", \{ index \}\)/);
-  assert.match(component, /next\.found\.length === 12/);
-  assert.match(component, /rules\.game/);
+test("rewards hub is wallet-only: no memory game, games live in Jam-Play", () => {
+  // The daily memory challenge was removed from this page by request — the
+  // only game entry here is the Jam-Play link in the hero.
+  assert.doesNotMatch(component, /rewards-challenge/);
+  assert.doesNotMatch(component, /createPracticeGame|revealPracticeCard|MemoryGameState/);
+  assert.doesNotMatch(component, /call\("game"/);
+  assert.doesNotMatch(component, /چالش روزانه|حافظه‌ات را به چالش بکش/);
+  assert.match(component, /href=\{withBase\("\/play"\)\}/);
+  assert.match(component, /بازی‌های بیشتر در جم‌پلی/);
+  // Wallet behavior is retained.
   assert.match(component, /d\.balance/);
   assert.match(component, /d\.unlocks\.map/);
   assert.match(component, /d\.ledger\.map/);
-  assert.match(component, /شروع تمرین/);
-  assert.match(component, /ورود برای دریافت پاداش/);
-  assert.match(component, /createPracticeGame\(\)/);
-  assert.match(component, /revealPracticeCard\(current, index\)/);
+  assert.match(component, /className="rewards-wallet"/);
   // Conversion shows the user's own balance value, not the bare exchange
   // unit — with a zero balance the old copy read "۱,۰۰۰ سکه ≈ ۱,۰۰۰ تومان",
   // which looked like a balance the user never had.
@@ -24,17 +27,17 @@ test("rewards hub retains memory-game, coin reward and wallet behavior", () => {
   assert.match(component, /d\.balance \/ rules\.unit/);
 });
 
-test("memory game and wallet provide progress, accessible controls and responsive cards", () => {
-  assert.match(component, /role="progressbar"/);
-  assert.match(component, /aria-pressed=\{faceUp \|\| solved\}/);
-  assert.match(component, /className=\{`rewards-complete\$\{game\.practice \? " is-practice" : ""\}`\} role="status"/);
+test("wallet and hero keep accessible controls and responsive cards", () => {
   assert.match(component, /className="rewards-ledger"/);
-  assert.match(component, /href=\{withBase\("\/play"\)\}/);
+  assert.match(component, / موجودی کیف پول/);
   assert.match(css, /\.commerce-view \.rewards-hero\s*\{/);
   assert.match(css, /\.commerce-view \.rewards-wallet\s*\{\s*display:\s*block;/);
-  assert.match(css, /\.commerce-view \.rewards-board button:focus-visible/);
-  assert.match(css, /@media \(max-width: 600px\)[\s\S]*?\.commerce-view \.rewards-board/);
+  assert.match(css, /\.commerce-view \.rewards-layout\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\);/);
+  assert.match(css, /\.commerce-view \.rewards-ledger summary:focus-visible/);
+  assert.match(css, /\.commerce-view \.rewards-more-games:focus-visible/);
   assert.match(css, /prefers-reduced-motion: reduce/);
+  // Dead challenge styles must not come back.
+  assert.doesNotMatch(css, /\.rewards-board|\.rewards-game-start|\.rewards-challenge/);
 });
 
 test("mobile bottom-nav styles are scoped to their class, never bare aside elements", () => {
