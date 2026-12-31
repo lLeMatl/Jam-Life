@@ -1,8 +1,7 @@
 "use client";
 import { useState, useEffect } from "react";
-import { ArrowLeft, Check, Clock3, Coins, Gamepad2, Sparkles, Trophy } from "lucide-react";
+import { ArrowLeft, Check, Clock3, Coins, Sparkles } from "lucide-react";
 import {
-  cats,
   fa,
   money,
   date,
@@ -14,7 +13,6 @@ import {
 } from "@/lib/market";
 import { Blank, Panel, useMarket, maps, call } from "./shared";
 import { useNowMs } from "@/lib/clock";
-import { createPracticeGame, revealPracticeCard, type MemoryGameState } from "@/lib/memory-game";
 import MapView from "./Map";
 import { withBase } from "@/lib/base-path";
 export function Addresses() {
@@ -341,41 +339,16 @@ export function Feedback({
   );
 }
 export function Rewards() {
-  const { d, go, notice, run } = useMarket();
+  const { d } = useMarket();
   const rules = d.rules;
-  const [game, G] = useState<MemoryGameState>(),
-    [busy, B] = useState(false);
-  const play = async (index?: number) => {
-    if (!rules.game) {
-      if (index === undefined) G(createPracticeGame());
-      else G((current) => current ? revealPracticeCard(current, index) : current);
-      return;
-    }
-    if (!d.user) {
-      go("account");
-      return;
-    }
-    B(true);
-    try {
-      const next = await call("game", { index });
-      G({ ...next, open: [], practice: false });
-      if (next.found.length === 12) await run("read");
-    } catch (e) {
-      notice((e as Error).message);
-    } finally {
-      B(false);
-    }
-  };
-  const pairsFound = Math.floor((game?.found.length ?? 0) / 2);
-  const gameComplete = game?.found.length === 12;
   return (
     <section className="rewards-page" aria-label="بازی و جایزه">
       <header className="rewards-hero">
         <div className="rewards-hero-copy">
           <span className="rewards-eyebrow"><Sparkles size={15} aria-hidden="true" /> دنیای بازی و پاداش جم</span>
           <h2>بازی کن، سکه جمع کن</h2>
-          <p>چالش روزانه‌ات را کامل کن، موجودی سکه‌هایت را ببین و فرصت‌های خریدت را دنبال کن.</p>
-          <a className="rewards-more-games" href={withBase("/play")}>بازی‌های بیشتر در جم‌پلی <ArrowLeft size={16} aria-hidden="true" /></a>
+          <p>با خرید از فروشگاه‌های عضو سکه بگیر، موجودی سکه‌هایت را ببین و فرصت‌های خریدت را دنبال کن.</p>
+          <a className="rewards-more-games" href={withBase("/play")}>بازی‌های بیشتر در جم‌پلی <ArrowLeft size={17} aria-hidden="true" /></a>
         </div>
         <div className="rewards-balance-card">
           <span><Coins size={16} aria-hidden="true" /> موجودی کیف پول</span>
@@ -385,68 +358,6 @@ export function Rewards() {
       </header>
 
       <div className="rewards-layout">
-        <section className="rewards-challenge" aria-labelledby="rewards-challenge-title">
-          <div className="rewards-challenge-head">
-            <span className="rewards-challenge-icon"><Gamepad2 size={23} aria-hidden="true" /></span>
-            <div>
-              <span className="rewards-section-label">چالش روزانه</span>
-              <h3 id="rewards-challenge-title">حافظه‌ات را به چالش بکش</h3>
-            </div>
-            <span className="rewards-daily-pill">هر روز تازه</span>
-          </div>
-          <p className="rewards-challenge-description">۱۲ کارت را برگردان و ۶ جفت یکسان پیدا کن. کارت‌ها را با دقت به خاطر بسپار!</p>
-          <div className="rewards-game-facts">
-            <div><span>تعداد کارت</span><strong>۱۲</strong></div>
-            <div><span>جفت‌های لازم</span><strong>۶</strong></div>
-            <div className="reward-fact"><span>پاداش تکمیل</span><strong>{rules.game ? <>{fa(rules.game)} <small>سکه</small></> : "تمرینی"}</strong></div>
-          </div>
-          {rules.game ? (
-            <div className="rewards-prize-note"><Trophy size={16} aria-hidden="true" /> با تکمیل بازی امروز، {fa(rules.game)} سکه پاداش بگیر.</div>
-          ) : (
-            <div className="rewards-prize-note is-practice"><Sparkles size={16} aria-hidden="true" /> این بازی فعلاً تمرینی است و پاداش سکه برای آن فعال نیست.</div>
-          )}
-          {game ? (
-            <>
-              <div className="rewards-progress-copy">
-                <span>{gameComplete ? (game.practice ? "تمرین کامل شد" : "چالش امروز کامل شد") : (game.practice ? "پیشرفت تمرین" : "پیشرفت امروز")}</span>
-                <strong>{fa(pairsFound)} از ۶ جفت</strong>
-              </div>
-              <div className="rewards-progress" role="progressbar" aria-label="پیشرفت پیدا کردن جفت‌ها" aria-valuemin={0} aria-valuemax={6} aria-valuenow={pairsFound}>
-                <span style={{ width: `${(pairsFound / 6) * 100}%` }} />
-              </div>
-              <div className="rewards-board" role="group" aria-label="کارت‌های بازی حافظه">
-                {game.board.map((value, index) => {
-                  const solved = game.found.includes(index);
-                  const faceUp = value >= 0;
-                  const label = cats[value] || "نماد";
-                  return (
-                    <button
-                      key={index}
-                      className={solved ? "is-solved" : faceUp ? "is-face-up" : ""}
-                      aria-label={`کارت ${fa(index + 1)}${faceUp ? `، ${label}` : "، پشت کارت"}${solved ? "، جفت پیدا شده" : ""}`}
-                      aria-pressed={faceUp || solved}
-                      disabled={busy || solved || gameComplete}
-                      onClick={() => play(index)}
-                    >
-                      {faceUp ? <img alt={label} src={`/cat${value}.webp`} /> : <span aria-hidden="true">؟</span>}
-                    </button>
-                  );
-                })}
-              </div>
-              {gameComplete && <div className={`rewards-complete${game.practice ? " is-practice" : ""}`} role="status"><Check size={19} aria-hidden="true" /> {game.practice ? "آفرین! تمرین را کامل کردی؛ این بازی به موجودی سکه اضافه نمی‌کند." : "آفرین! چالش امروز را کامل کردی."}</div>}
-              {gameComplete && game.practice && <button className="rewards-replay" onClick={() => play()}><Gamepad2 size={16} aria-hidden="true" /> یک دور دیگر</button>}
-            </>
-          ) : (
-            <div className="rewards-game-start">
-              <div className="rewards-start-art" aria-hidden="true"><Gamepad2 size={34} /></div>
-              <div><strong>آماده‌ای؟</strong><span>برای شروع، کارت‌ها را به خاطر بسپار و جفت‌ها را پیدا کن.</span></div>
-              <button className="primary" disabled={busy} onClick={() => rules.game ? (d.user ? play() : go("account")) : play()}>
-                {rules.game ? (d.user ? "شروع چالش" : "ورود برای دریافت پاداش") : "شروع تمرین"} <ArrowLeft size={17} aria-hidden="true" />
-              </button>
-            </div>
-          )}
-        </section>
-
         <aside className="rewards-wallet" aria-labelledby="rewards-wallet-title">
           <div className="rewards-wallet-head">
             <span className="rewards-wallet-icon"><Coins size={21} aria-hidden="true" /></span>

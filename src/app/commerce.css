@@ -1190,7 +1190,6 @@
   }
 }
 
-
 .commerce-view .ecosystem-section {
   position: relative;
   isolation: isolate;
@@ -2527,29 +2526,25 @@
 }
 .commerce-view .rewards-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(290px, .85fr);
+  grid-template-columns: minmax(0, 1fr);
   align-items: start;
-  gap: 18px;
 }
-.commerce-view .rewards-challenge,
-.commerce-view .rewards-wallet {
+.commerce-view .rewards-wallet
+{
   min-width: 0;
   border: 1px solid #e4ebe7;
   border-radius: 21px;
   background: #fff;
   box-shadow: 0 8px 26px #18372b08;
 }
-.commerce-view .rewards-challenge {
-  padding: clamp(18px, 2.4vw, 26px);
-}
-.commerce-view .rewards-challenge-head,
-.commerce-view .rewards-wallet-head {
+.commerce-view .rewards-wallet-head
+{
   display: flex;
   align-items: center;
   gap: 12px;
 }
-.commerce-view .rewards-challenge-icon,
-.commerce-view .rewards-wallet-icon {
+.commerce-view .rewards-wallet-icon
+{
   display: grid;
   width: 48px;
   height: 48px;
@@ -2564,218 +2559,18 @@
   font-size: 10px;
   font-weight: 800;
 }
-.commerce-view .rewards-challenge-head h3,
-.commerce-view .rewards-wallet-head h3 {
+.commerce-view .rewards-wallet-head h3
+{
   margin: 1px 0 0;
   color: #203a2f;
   font-size: 18px;
   line-height: 1.5;
 }
-.commerce-view .rewards-daily-pill {
-  margin-inline-start: auto;
-  padding: 5px 10px;
-  border: 1px solid #dcebe2;
-  border-radius: 999px;
-  background: #f4faf6;
-  color: #327959;
-  font-size: 10px;
-  font-weight: 750;
-  white-space: nowrap;
-}
-.commerce-view .rewards-challenge-description {
-  margin: 13px 0 15px;
-  color: #6b7a72;
-  font-size: 12px;
-  line-height: 1.8;
-}
-.commerce-view .rewards-game-facts {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-  margin-bottom: 12px;
-}
-.commerce-view .rewards-game-facts > div {
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  gap: 2px;
-  padding: 10px 12px;
-  border: 1px solid #e8eeea;
-  border-radius: 12px;
-  background: #f8faf9;
-}
-.commerce-view .rewards-game-facts span {
-  color: #79867f;
-  font-size: 9px;
-}
-.commerce-view .rewards-game-facts strong {
-  color: #284b39;
-  font-size: 16px;
-  font-weight: 850;
-}
-.commerce-view .rewards-game-facts .reward-fact {
-  border-color: #e8dfc8;
-  background: #fffbf2;
-}
-.commerce-view .rewards-game-facts .reward-fact strong {
-  color: #88621b;
-  font-size: 13px;
-}
-.commerce-view .rewards-game-facts .reward-fact strong small {
-  color: #88621b;
-  font-size: 9px;
-}
-.commerce-view .rewards-prize-note {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0 0 14px;
-  padding: 9px 11px;
-  border: 1px solid #e9dfc4;
-  border-radius: 11px;
-  background: #fffaf0;
-  color: #785b20;
-  font-size: 10px;
-  line-height: 1.7;
-}
-.commerce-view .rewards-prize-note svg {
-  flex: 0 0 auto;
-  color: #ae7b1a;
-}
-.commerce-view .rewards-prize-note.is-practice {
-  border-color: #e4e9e6;
-  background: #f7f9f8;
-  color: #64736b;
-}
-.commerce-view .rewards-prize-note.is-practice svg {
-  color: #718078;
-}
-.commerce-view .rewards-game-start {
-  display: grid;
-  grid-template-columns: 54px minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 13px;
-  min-height: 104px;
-  margin-top: 14px;
-  padding: 15px;
-  border: 1px dashed #cdded3;
-  border-radius: 16px;
-  background: linear-gradient(110deg, #f5faf7, #fbfdfc);
-}
-.commerce-view .rewards-start-art {
-  display: grid;
-  width: 50px;
-  height: 50px;
-  place-items: center;
-  border-radius: 15px;
-  background: #e4f3e9;
-  color: #13805b;
-}
-.commerce-view .rewards-game-start > div:nth-child(2) {
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  gap: 3px;
-}
-.commerce-view .rewards-game-start > div:nth-child(2) strong {
-  color: #254132;
-  font-size: 13px;
-}
-.commerce-view .rewards-game-start > div:nth-child(2) span {
-  color: #77847d;
-  font-size: 10px;
-  line-height: 1.7;
-}
-.commerce-view .rewards-game-start > button {
-  min-height: 42px;
-  padding-inline: 13px;
-  border-radius: 11px;
-  font-size: 11px;
-}
-.commerce-view .rewards-progress-copy {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  margin-top: 18px;
-  color: #64746b;
-  font-size: 10px;
-}
-.commerce-view .rewards-progress-copy strong {
-  color: #187653;
-  font-size: 10px;
-}
-.commerce-view .rewards-progress {
-  height: 7px;
-  margin: 7px 0 15px;
-  overflow: hidden;
-  border-radius: 999px;
-  background: #eaf0ec;
-  direction: ltr;
-}
-.commerce-view .rewards-progress > span {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: linear-gradient(90deg, #35b47c, #087a54);
-  transition: width .25s ease;
-}
-.commerce-view .rewards-board {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 9px;
-  max-width: 540px;
-  margin: 0 auto;
-}
-.commerce-view .rewards-board button {
-  display: grid;
-  aspect-ratio: 1.16;
-  min-width: 0;
-  place-items: center;
-  overflow: hidden;
-  border: 1px solid #17684f;
-  border-radius: 15px;
-  background: linear-gradient(145deg, #168560 0%, #075c43 100%);
-  color: #e5f8ed;
-  font-size: 25px;
-  font-weight: 750;
-  box-shadow: inset 0 1px #ffffff35, 0 4px 10px #0b5e4324;
-  transition: transform .16s ease, box-shadow .16s ease, background .16s ease;
-}
-.commerce-view .rewards-board button:not(:disabled):hover {
-  box-shadow: inset 0 1px #ffffff45, 0 7px 14px #0b5e4330;
-  transform: translateY(-2px);
-}
-.commerce-view .rewards-board button.is-face-up {
-  border-color: #d6e6dc;
-  background: #f5faf7;
-  color: #315441;
-}
-.commerce-view .rewards-board button.is-solved {
-  border-color: #a9d9bb;
-  background: #e4f5eb;
-  box-shadow: inset 0 0 0 2px #ffffff, 0 2px 7px #16765312;
-}
-.commerce-view .rewards-board img {
-  width: 70%;
-  height: 70%;
-  object-fit: contain;
-  mix-blend-mode: multiply;
-}
-.commerce-view .rewards-complete {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  margin-top: 15px;
-  padding: 12px 14px;
-  border: 1px solid #b8dec5;
-  border-radius: 12px;
-  background: #eff9f2;
-  color: #176943;
-  font-size: 12px;
-  font-weight: 800;
-}
 .commerce-view .rewards-wallet {
   display: block;
+  width: 100%;
+  max-width: 820px;
+  margin-inline: auto;
   padding: 21px;
   background: linear-gradient(160deg, #fff 0%, #fbfdfb 100%);
 }
@@ -2941,9 +2736,8 @@
   line-height: 1.8;
 }
 .commerce-view .rewards-more-games:focus-visible,
-.commerce-view .rewards-board button:focus-visible,
-.commerce-view .rewards-game-start button:focus-visible,
-.commerce-view .rewards-ledger summary:focus-visible {
+.commerce-view .rewards-ledger summary:focus-visible
+{
   outline: 3px solid #55b98d;
   outline-offset: 3px;
 }
@@ -2988,54 +2782,20 @@
   .commerce-view .rewards-balance-card > strong {
     font-size: 25px;
   }
-  .commerce-view .rewards-challenge,
-  .commerce-view .rewards-wallet {
+  .commerce-view .rewards-wallet
+{
     padding: 16px;
     border-radius: 18px;
   }
-  .commerce-view .rewards-challenge-head h3,
-  .commerce-view .rewards-wallet-head h3 {
+  .commerce-view .rewards-wallet-head h3
+{
     font-size: 16px;
-  }
-  .commerce-view .rewards-daily-pill {
-    padding-inline: 7px;
-    font-size: 9px;
-  }
-  .commerce-view .rewards-game-start {
-    grid-template-columns: 42px minmax(0, 1fr);
-    gap: 10px;
-    padding: 12px;
-  }
-  .commerce-view .rewards-start-art {
-    width: 40px;
-    height: 40px;
-    border-radius: 12px;
-  }
-  .commerce-view .rewards-start-art svg {
-    width: 26px;
-  }
-  .commerce-view .rewards-game-start > button {
-    grid-column: 1 / -1;
-    width: 100%;
-  }
-  .commerce-view .rewards-board {
-    gap: 7px;
-  }
-  .commerce-view .rewards-board button {
-    border-radius: 12px;
-    font-size: 22px;
   }
   .commerce-view .rewards-wallet {
     display: block;
   }
 }
 @media (max-width: 360px) {
-  .commerce-view .rewards-game-facts {
-    gap: 5px;
-  }
-  .commerce-view .rewards-game-facts > div {
-    padding: 8px;
-  }
   .commerce-view .rewards-conversion {
     align-items: flex-start;
     flex-direction: column;
@@ -3043,39 +2803,10 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .commerce-view .rewards-progress > span,
-  .commerce-view .rewards-board button,
-  .commerce-view .rewards-more-games {
+  .commerce-view .rewards-more-games
+{
     transition: none;
   }
-}
-.commerce-view .rewards-complete.is-practice {
-  border-color: #dce7e0;
-  background: #f4f8f5;
-  color: #53665a;
-}
-.commerce-view .rewards-replay {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  min-height: 42px;
-  margin-top: 10px;
-  padding: 0 13px;
-  border: 1px solid #cfe2d6;
-  border-radius: 11px;
-  background: #f5faf6;
-  color: #176e4c;
-  font-size: 11px;
-  font-weight: 800;
-}
-.commerce-view .rewards-replay:hover {
-  border-color: #a8d2b8;
-  background: #edf7f0;
-}
-.commerce-view .rewards-replay:focus-visible {
-  outline: 3px solid #55b98d;
-  outline-offset: 3px;
 }
 /* Jam Life — storefront */
 .commerce-view{--green:#008961;--dark:#172b26;min-height:100vh;direction:rtl;color-scheme:light}
