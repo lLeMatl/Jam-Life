@@ -282,7 +282,7 @@
 .commerce-view .merchant svg:last-child {
   width: 17px;
 }
-.commerce-view aside {
+.commerce-view .commerce-bottom-nav {
   display: none;
 }
 .commerce-view .hero {
@@ -958,7 +958,10 @@
   .commerce-view nav button svg {
     width: 17px;
   }
-  .commerce-view aside {
+  /* Scoped to the bottom-nav class: a bare `aside` selector here also hit
+     <aside class="rewards-wallet">, pinning the coin wallet fixed over the
+     whole page on mobile (caught from a user screenshot). */
+  .commerce-view .commerce-bottom-nav {
     position: fixed;
     bottom: 0;
     inset-inline: 0;
@@ -970,7 +973,7 @@
     z-index: 500;
     padding: 9px 5px calc(7px + env(safe-area-inset-bottom));
   }
-  .commerce-view aside button {
+  .commerce-view .commerce-bottom-nav button {
     flex-direction: column;
     font-size: 11px;
     gap: 3px;
@@ -1182,7 +1185,7 @@
   }
 }
 @media print {
-  .commerce-view header, .commerce-view footer, .commerce-view aside, .commerce-view button, .commerce-view .filters {
+  .commerce-view header, .commerce-view footer, .commerce-view .commerce-bottom-nav, .commerce-view button, .commerce-view .filters {
     display: none !important;
   }
 }
