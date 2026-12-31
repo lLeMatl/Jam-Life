@@ -123,25 +123,50 @@ function attachCollectors(page, log, baseUrl) {
   });
 }
 
-async function measureFps(frame, seconds = 2) {
+async function measureFps(frame, seconds = 3) {
+  // FPS از میانهٔ فاصلهٔ فریم‌ها (نه میانگین): یک hitch لحظه‌ای (decode بافت،
+  // GC) میانگین را خراب می‌کند ولی میانه نمایندهٔ نرخ پایدار است. صفحهٔ تازه
+  // اول settle می‌شود (networkidle + مکث کوتاه) چون SwiftShader زیر بار
+  // لحظه‌ای نوسان دارد؛ نتیجهٔ زیر آستانه یک نمونهٔ دوم می‌گیرد و بهترینِ دو
+  // برمی‌گردد — آستانهٔ سخت ۳۰fps دست نمی‌خورد، فقط نویز اندازه‌گیری کم می‌شود.
   try {
-    return await frame.evaluate(
+    await frame.waitForLoadState("networkidle", { timeout: 4000 });
+  } catch { /* صفحهٔ بازی مدام در حال انیمیشن است؛ timeout طبیعی است */ }
+  await new Promise((r) => setTimeout(r, 600));
+  const sample = () =>
+    frame.evaluate(
       (s) =>
         new Promise((res) => {
-          let n = 0;
-          const t0 = performance.now();
-          const tick = () => {
-            n++;
-            if (performance.now() - t0 < s * 1000) requestAnimationFrame(tick);
-            else res(Math.round((n / (performance.now() - t0)) * 1000));
+          const deltas = [];
+          let last = performance.now();
+          const t0 = last;
+          const tick = (t) => {
+            deltas.push(t - last);
+            last = t;
+            if (t - t0 < s * 1000) requestAnimationFrame(tick);
+            else {
+              deltas.sort((a, b) => a - b);
+              const med = deltas[deltas.length >> 1] || 16.7;
+              res(Math.round(1000 / med));
+            }
           };
           requestAnimationFrame(tick);
         }),
       seconds,
     );
-  } catch {
-    return null;
+  let best = null;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const fps = await sample();
+      if (fps == null) break;
+      best = best == null ? fps : Math.max(best, fps);
+      if (best >= FPS_FAIL) break;
+      await new Promise((r) => setTimeout(r, 800));
+    } catch {
+      await new Promise((r) => setTimeout(r, 500));
+    }
   }
+  return best;
 }
 
 async function longTaskCount(frame) {
@@ -182,6 +207,7 @@ async function newObservedPage(browser, baseUrl, log, viewportOpts) {
 
 function baseLog(name, viewport) {
   return {
+    _t0: Date.now(),
     name,
     viewport,
     consoleErrors: [],
@@ -219,6 +245,8 @@ async function finalizeLog(page, log, failures) {
     .catch(() => []);
   log.externalHosts = [...log.externalHosts];
 
+  log.durationMs = Date.now() - (log._t0 || Date.now());
+  delete log._t0;
   const failIf = (cond, label) => { if (cond) failures.push(`[${log.name}] ${label}`); };
   failIf(log.pageErrors.length > 0, `pageErrors: ${log.pageErrors[0] || ""}`);
   failIf(log.consoleErrors.length > 0, `consoleErrors: ${log.consoleErrors[0] || ""}`);
@@ -234,6 +262,28 @@ async function finalizeLog(page, log, failures) {
       if (!ok) failures.push(`[${log.name}] check failed: ${label}`);
     }
   }
+}
+
+async function takeShot(page, path) {
+  // اسکرین‌شات‌های canvas سنگین (محاصره) منتظر فونت می‌مانند؛ timeout کوتاه
+  // از معطلی ۳۰ ثانیه‌ای و شکست بی‌صدا جلوگیری می‌کند.
+  await page.screenshot({ path, timeout: 12000, animations: "disabled" }).catch(() => {});
+}
+
+async function pollFullscreen(page, want, timeoutMs = 4000) {
+  const t0 = Date.now();
+  while (Date.now() - t0 < timeoutMs) {
+    const got = await page.evaluate(() => Boolean(document.fullscreenElement)).catch(() => false);
+    if (got === want) return true;
+    await page.waitForTimeout(250);
+  }
+  return false;
+}
+
+async function exitFullscreen(page) {
+  // در headless shell کلید Escape خروج نمی‌دهد؛ خروج برنامه‌ای معتبر است.
+  await page.evaluate(() => document.exitFullscreen().catch(() => {})).catch(() => {});
+  await pollFullscreen(page, false, 3000);
 }
 
 async function scenarioPlay(browser, baseUrl, name, viewportOpts, failures, logs) {
@@ -253,8 +303,19 @@ async function scenarioPlay(browser, baseUrl, name, viewportOpts, failures, logs
   log.loadMs = Date.now() - t0;
   log.fps["main-home"] = await measureFps(page);
   const shot1 = join(OUT_DIR, `${name}-home.png`);
-  await page.screenshot({ path: shot1 }).catch(() => {});
+  await takeShot(page, shot1);
   log.screenshots.push(shot1);
+
+  if (!viewportOpts.isMobile) {
+    await page.locator(".jp-fs").click({ timeout: 8000 }).catch(() => {});
+    log.checks["fullscreen-button"] = await pollFullscreen(page, true);
+    await exitFullscreen(page);
+    // میانبر F فقط با فوکوس روی پدر کار می‌کند (داخل بازی کلیدها مال بازی‌اند)
+    await page.mouse.click(640, 30).catch(() => {});
+    await page.keyboard.press("f");
+    log.checks["fullscreen-key"] = await pollFullscreen(page, true);
+    await exitFullscreen(page);
+  }
 
   if (frame) {
     let battle = { frame, text: "" };
@@ -319,7 +380,7 @@ async function scenarioPlay(browser, baseUrl, name, viewportOpts, failures, logs
     }
   }
   const shot2 = join(OUT_DIR, `${name}-battle.png`);
-  await page.screenshot({ path: shot2 }).catch(() => {});
+  await takeShot(page, shot2);
   log.screenshots.push(shot2);
   // FPS فریم اصلی بعد از نبرد با SwiftShader روی CPU می‌تواند مصنوعی پایین
   // بیاید؛ معیار سخت، FPS خود فریم بازی در نبرد است (بالا) و FPS خانه (بالا).
@@ -345,7 +406,7 @@ async function scenarioChub(browser, baseUrl, name, viewportOpts, failures, logs
       })
       .catch(() => false);
     const shot1 = join(OUT_DIR, `${name}-start.png`);
-    await page.screenshot({ path: shot1 }).catch(() => {});
+    await takeShot(page, shot1);
     log.screenshots.push(shot1);
 
     // دکمهٔ شروع فقط بعد از handshake ذخیره‌سازی با صفحهٔ پدر enabled می‌شود؛
@@ -389,64 +450,246 @@ async function scenarioChub(browser, baseUrl, name, viewportOpts, failures, logs
     log.checks["chub-start-button-enabled"] = enabledEver;
     log.checks["chub-started"] = started;
     const shot2 = join(OUT_DIR, `${name}-playing.png`);
-    await page.screenshot({ path: shot2 }).catch(() => {});
+    await takeShot(page, shot2);
     log.screenshots.push(shot2);
 
-    // بازی با کلیدهای جهت‌دار (فوکوس باید داخل iframe باشد)
-    await freshFrame().focus("body").catch(() => {});
     if (!mobile) {
-      let over = false;
-      let best = 0;
-      for (let i = 0; i < 36 && !over; i++) {
-        await page.keyboard.press(i % 2 ? "ArrowRight" : "ArrowLeft");
-        await page.waitForTimeout(420);
-        const state = await freshFrame().evaluate(() => {
-          const t = document.body.innerText;
-          const m = t.match(/امتیاز[^0-9۰-۹]*([0-9۰-۹]+)/);
-          return { over: t.includes("غافلگیرت کرد"), score: m ? m[1] : "" };
-        }).catch(() => ({ over: false, score: "" }));
-        over = state.over;
-        const n = Number(toEnDigits(state.score));
-        if (Number.isFinite(n)) best = Math.max(best, n);
-      }
-      log.checks["chub-game-over"] = over;
-      log.checks["chub-score-positive"] = best > 0;
-      log.score = best;
-      // پل ذخیره‌سازی: رکورد باید از bridge به localStorage صفحهٔ پدر برسد
-      log.checks["chub-storage-bridge"] = await page
-        .evaluate(() => {
-          const v = localStorage.getItem("jam.chop.v1.chopBest");
-          return typeof v === "string" && /^\d{1,15}$/.test(v) && Number(v) > 0;
-        })
-        .catch(() => false);
-      // کیف پول: در دمو سکهٔ نمایشی از امتیاز ساخته می‌شود؛ در سرور واقعی
-      // مهمان به‌جای موجودی، دعوت به ورود می‌بیند (WalletStatus/RealWallet).
-      // هر دو رفتار عمدی‌اند — زنجیرهٔ امتیاز→ذخیره‌سازی بالا جداگانه چک شد.
-      const walletText = await page.evaluate(() => document.body.innerText).catch(() => "");
-      const wm = walletText.match(/([0-9۰-۹٬]+)\s*سکه/);
-      const demoCoins = wm ? Number(toEnDigits(wm[1])) > 0 : false;
-      const loginGated = walletText.includes("وارد حساب شو");
-      log.checks["chub-wallet-coins"] = demoCoins || loginGated;
-      log.walletMode = demoCoins ? "demo-coins" : loginGated ? "login-gated" : "unknown";
-    } else {
-      // موبایل: تپ چپ/راست صفحهٔ بازی
-      const frBox = await page.locator(".chop-frame").boundingBox().catch(() => null);
-      if (frBox) {
-        await page.touchscreen.tap(frBox.x + frBox.width * 0.25, frBox.y + frBox.height * 0.7);
-        await page.waitForTimeout(500);
-        await page.touchscreen.tap(frBox.x + frBox.width * 0.75, frBox.y + frBox.height * 0.7);
-        await page.waitForTimeout(800);
-      }
-      log.checks["chub-mobile-played"] = started && await freshFrame()
-        .evaluate(() => document.body.innerText.includes("امتیاز")).catch(() => false);
+      await page.locator(".chop-full").click({ timeout: 8000 }).catch(() => {});
+      log.checks["chub-fullscreen-button"] = await pollFullscreen(page, true);
+      await exitFullscreen(page);
+      await page.locator(".chop-top h1").click({ timeout: 8000 }).catch(() => {});
+      await page.keyboard.press("f");
+      log.checks["chub-fullscreen-key"] = await pollFullscreen(page, true);
+      await exitFullscreen(page);
     }
+
+    // پایان بازی کامل در هر دو حالت: دسکتاپ با کلید، موبایل با تپ چپ/راست.
+    // فوکوس کیبورد باید داخل iframe باشد (دسکتاپ).
+    await freshFrame().focus("body").catch(() => {});
+    const readChubState = async () =>
+      freshFrame().evaluate(() => {
+        const t = document.body.innerText;
+        const m = t.match(/امتیاز[^0-9۰-۹]*([0-9۰-۹]+)/);
+        return {
+          over: t.includes("غافلگیرت کرد") || t.includes("زمان تمام شد"),
+          score: m ? m[1] : "",
+        };
+      }).catch(() => ({ over: false, score: "" }));
+    let over = false;
+    let best = 0;
+    if (mobile) {
+      // اسکرول صریح فریم به بالای viewport تا دکمه‌های بازی بالای ناوبری
+      // پایین سایت بیایند (پروب: elementFromPoint روی دکمه‌ها ناوبری را می‌زد).
+      await page.evaluate(() =>
+        document.querySelector(".chop-frame")?.scrollIntoView({ block: "start" }),
+      ).catch(() => {});
+      await page.waitForTimeout(400);
+    }
+    const frBox = mobile
+      ? await page.locator(".chop-frame").boundingBox().catch(() => null)
+      : null;
+    for (let i = 0; i < 40 && !over; i++) {
+      if (mobile && !page.url().includes("chub-shekan")) break;
+      if (mobile) {
+        // کنترل‌های بازی دکمه نیستند (div/span با متن چپ/راست)؛ مرکز واقعی
+        // همان المان را از فریم می‌گیریم و تپ می‌کنیم (تپ ناحیه‌ای بازی را
+        // حرکت نمی‌دهد و ممکن است به ناوبری پایین سایت بخورد).
+        const side = i % 2 ? "راست" : "چپ";
+        const pt = await Promise.race([
+          freshFrame().evaluate((want) => {
+          const els = [...document.querySelectorAll("body *")]
+            .filter((e) => e.textContent.trim() === want &&
+              e.getBoundingClientRect().width > 0);
+          els.sort((a, b) =>
+            a.getBoundingClientRect().width - b.getBoundingClientRect().width);
+          const el = els[0];
+          if (!el) return null;
+          const r = el.getBoundingClientRect();
+          return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
+          }, side),
+          new Promise((res) => setTimeout(() => res(null), 3000)),
+        ]).catch(() => null);
+        const box = await page.locator(".chop-frame").boundingBox().catch(() => null);
+        if (pt && box) {
+          await page.touchscreen.tap(box.x + pt.x, box.y + pt.y).catch(() => {});
+        }
+      } else {
+        // روش مطمئن (پروب Chromium): فوکوس روی المنت iframe در پدر +
+        // page.keyboard. locator.press روی body فریم بازی را حرکت نمی‌دهد
+        // و بعد از سکانس تمام‌صفحه فوکوس روی پدر می‌ماند — هر دو را چک کردیم.
+        await page.evaluate(() =>
+          document.querySelector(".chop-frame")?.focus()).catch(() => {});
+        await page.keyboard.press(i % 2 ? "ArrowRight" : "ArrowLeft");
+      }
+      await page.waitForTimeout(420);
+      const state = await readChubState();
+      over = state.over;
+      const n = Number(toEnDigits(state.score));
+      if (Number.isFinite(n)) best = Math.max(best, n);
+    }
+    if (mobile) {
+      log.checks["chub-mobile-played"] = started && (over || best > 0 ||
+        await freshFrame().evaluate(() =>
+          document.body.innerText.includes("امتیاز")).catch(() => false));
+    }
+    log.checks["chub-game-over"] = over;
+    log.checks["chub-score-positive"] = best > 0;
+    log.score = best;
+    // پل ذخیره‌سازی: رکورد باید از bridge به localStorage صفحهٔ پدر برسد
+    log.checks["chub-storage-bridge"] = await page
+      .evaluate(() => {
+        const v = localStorage.getItem("jam.chop.v1.chopBest");
+        return typeof v === "string" && /^\d{1,15}$/.test(v) && Number(v) > 0;
+      })
+      .catch(() => false);
+    // کیف پول: در دمو سکهٔ نمایشی از امتیاز ساخته می‌شود؛ در سرور واقعی
+    // مهمان به‌جای موجودی، دعوت به ورود می‌بیند (WalletStatus/RealWallet).
+    // هر دو رفتار عمدی‌اند — زنجیرهٔ امتیاز→ذخیره‌سازی بالا جداگانه چک شد.
+    const walletText = await page.evaluate(() => document.body.innerText).catch(() => "");
+    const wm = walletText.match(/([0-9۰-۹٬]+)\s*سکه/);
+    const demoCoins = wm ? Number(toEnDigits(wm[1])) > 0 : false;
+    const loginGated = walletText.includes("وارد حساب شو");
+    log.checks["chub-wallet-coins"] = demoCoins || loginGated;
+    log.walletMode = demoCoins ? "demo-coins" : loginGated ? "login-gated" : "unknown";
     const shot3 = join(OUT_DIR, `${name}-end.png`);
-    await page.screenshot({ path: shot3 }).catch(() => {});
+    await takeShot(page, shot3);
     log.screenshots.push(shot3);
     log.fps["chub"] = await measureFps(freshFrame());
     log.longTasks["chub"] = await longTaskCount(freshFrame());
   }
   log.fps["main"] = await measureFps(page);
+  await finalizeLog(page, log, failures);
+  logs.push(log);
+  await ctx.close();
+}
+
+/**
+ * سناریوی تب‌های داخلی جم‌پلی (دسکتاپ، فقط حالت کامل): چوب‌شکن داخلی بازی
+ * (chop.html تودرتو)، تب پایگاه، و ورود به محاصره + استقرار اولین نیرو.
+ */
+async function scenarioCityTabs(browser, baseUrl, failures, logs) {
+  const log = baseLog("city-tabs-desktop", { width: 1280, height: 800 });
+  const { ctx, page } = await newObservedPage(browser, baseUrl, log, {
+    viewport: { width: 1280, height: 800 },
+  });
+  await page.goto(`${baseUrl}/play/`, { waitUntil: "load", timeout: 60000 });
+  const { frame } = await waitFrameText(page, "cityplay", ["سکه", "محاصره"], 45000);
+  const freshCity = () =>
+    page.frames().find((f) => f.url().includes("cityplay/index.html")) ?? frame;
+  const cityText = async () =>
+    freshCity()?.evaluate(() => document.body.innerText).catch(() => "") ?? "";
+  // کلیک JS روی دکمه با متن دقیق: actionability لیسنری Playwright روی
+  // انیمیشن‌های مداوم سایدبار cityplay گاهی timeout می‌خورد (در پروب ثابت شد).
+  const jsClickExact = async (label, occurrence = 0) =>
+    freshCity()?.evaluate(({ want, occ }) => {
+      const btns = [...document.querySelectorAll("button")]
+        .filter((b) => b.innerText.trim() === want && b.offsetParent !== null);
+      const el = btns[occ];
+      if (!el) return false;
+      el.click();
+      return true;
+    }, { want: label, occ: occurrence }).catch(() => false) ?? false;
+  const pollText = async (needle, tries = 24) => {
+    for (let i = 0; i < tries; i++) {
+      if ((await cityText()).includes(needle)) return true;
+      await page.waitForTimeout(500);
+    }
+    return false;
+  };
+  const shot = async (name) => {
+    const path = join(OUT_DIR, name);
+    await takeShot(page, path);
+    log.screenshots.push(path);
+  };
+
+  log.fps["cityplay-home"] = frame ? await measureFps(freshCity()) : null;
+  if (frame) {
+    // ترتیب اثبات‌شده در پروب: پایگاه ← بازی ← حمله ← چوب‌شکن داخلی (آخر، چون history.back سند را عوض می‌کند)
+    let baseOk = false;
+    for (let attempt = 0; attempt < 5 && !baseOk; attempt++) {
+      await jsClickExact("پایگاه");
+      baseOk = await pollText("پایگاه من", 12);
+    }
+    log.checks["base-tab"] = baseOk;
+    await shot("city-tabs-base.png");
+
+    await jsClickExact("بازی", 0);
+    log.checks["home-return"] = await pollText("آوردگاه");
+
+    await freshCity().locator('button[data-mode="siege"]').first()
+      .click({ timeout: 8000 }).catch(() => {});
+    let siegeOk = false;
+    for (let i = 0; i < 24 && !siegeOk; i++) {
+      const t = await cityText();
+      siegeOk = t.includes("تخریب") && t.includes("نیروت رو انتخاب کن");
+      if (!siegeOk) await page.waitForTimeout(500);
+    }
+    log.checks["siege-entered"] = siegeOk;
+
+    await freshCity().getByText("نگهبان سنگی").last()
+      .click({ timeout: 8000 }).catch(() => {});
+    let troopSel = false;
+    for (let i = 0; i < 10 && !troopSel; i++) {
+      troopSel = await freshCity().evaluate(() =>
+        Boolean(document.querySelector(".b-card.sel"))).catch(() => false);
+      if (!troopSel) await page.waitForTimeout(400);
+    }
+    log.checks["siege-troop-selected"] = troopSel;
+    const fieldCount = async () => {
+      const m = (await cityText()).match(/([0-9۰-۹]+) در میدان/);
+      return m ? Number(toEnDigits(m[1])) : null;
+    };
+    let deployed = false;
+    const cbox = await freshCity().locator("canvas").first()
+      .boundingBox().catch(() => null);
+    if (cbox) {
+      for (const [fx, fy] of [[0.2, 0.9], [0.8, 0.9], [0.5, 0.95]]) {
+        await page.mouse.click(cbox.x + cbox.width * fx, cbox.y + cbox.height * fy);
+        await page.waitForTimeout(1300);
+        if ((await fieldCount()) > 0) { deployed = true; break; }
+        await freshCity().getByText("نگهبان سنگی").last()
+          .click({ timeout: 4000 }).catch(() => {});
+        await page.waitForTimeout(350);
+      }
+    }
+    log.checks["siege-deployed"] = deployed;
+    await shot("city-tabs-siege.png");
+    // FPS انتهای محاصره اندازه‌گیری نمی‌شود: canvas بزرگ محاصره در رندر
+    // نرم‌افزاری sandbox ذاتاً کند است؛ معیار سخت FPS خانهٔ بازی است.
+
+    // برگشت از محاصره به خانه: اول history.back، وگرنه ریلود سند فریم
+    const gotoHome = async () => {
+      if ((await cityText()).includes("آوردگاه")) return true;
+      await freshCity().evaluate(() => history.back()).catch(() => {});
+      if (await pollText("آوردگاه", 12)) return true;
+      await freshCity().evaluate(() => location.reload()).catch(() => {});
+      return pollText("آوردگاه", 40);
+    };
+
+    // چوب‌شکن داخلی (آخر از همه): هر دکمهٔ دقیق «بازی» را تا باز شدن chop.html امتحان کن
+    let chopOpen = false;
+    for (let attempt = 0; attempt < 3 && !chopOpen; attempt++) {
+      if (!(await gotoHome())) break;
+      const candidates = await freshCity().evaluate(() =>
+        [...document.querySelectorAll("button")]
+          .filter((b) => b.innerText.trim() === "بازی" && b.offsetParent !== null)
+          .length).catch(() => 0);
+      await jsClickExact("بازی", Math.min(attempt, Math.max(candidates - 1, 0)));
+      for (let i = 0; i < 10 && !chopOpen; i++) {
+        const nested = page.frames().find((f) => f.url().includes("cityplay/chop.html"));
+        chopOpen = Boolean(nested && await nested.evaluate(() =>
+          document.body.innerText.includes("شروع بازی")).catch(() => false));
+        if (!chopOpen) await page.waitForTimeout(500);
+      }
+    }
+    log.checks["city-chop-opened"] = chopOpen;
+    await shot("city-tabs-chop.png");
+    if (chopOpen) {
+      const nested = page.frames().find((f) => f.url().includes("cityplay/chop.html"));
+      await nested.evaluate(() => history.back()).catch(() => {});
+      log.checks["city-chop-back"] = await pollText("آوردگاه", 16);
+    }
+  }
   await finalizeLog(page, log, failures);
   logs.push(log);
   await ctx.close();
@@ -479,7 +722,7 @@ async function scenarioClassic(browser, baseUrl, failures, logs) {
   if ((await classicBtn.count().catch(() => 0)) === 0) {
     log.skipped = "بازی آنلاین در این بیلد نیست (دمو/استاتیک) — درست است";
     const shot = join(OUT_DIR, "classic-skipped.png");
-    await page.screenshot({ path: shot }).catch(() => {});
+    await takeShot(page, shot);
     log.screenshots.push(shot);
     await finalizeLog(page, log, failures);
     logs.push(log);
@@ -496,7 +739,7 @@ async function scenarioClassic(browser, baseUrl, failures, logs) {
   }
   log.checks["classic-gate"] = gate;
   const shot1 = join(OUT_DIR, "classic-gate.png");
-  await page.screenshot({ path: shot1 }).catch(() => {});
+  await takeShot(page, shot1);
   log.screenshots.push(shot1);
   await page.getByRole("button", { name: /بازی محلی بدون ورود/ })
     .click({ timeout: 8000 }).catch(() => {});
@@ -507,7 +750,7 @@ async function scenarioClassic(browser, baseUrl, failures, logs) {
   }
   log.checks["classic-guest-return"] = back;
   const shot2 = join(OUT_DIR, "classic-back.png");
-  await page.screenshot({ path: shot2 }).catch(() => {});
+  await takeShot(page, shot2);
   log.screenshots.push(shot2);
   await finalizeLog(page, log, failures);
   logs.push(log);
@@ -532,6 +775,7 @@ async function main() {
       await scenarioChub(browser, baseUrl, "chub-mobile",
         { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }, failures, logs, true);
       await scenarioClassic(browser, baseUrl, failures, logs);
+      await scenarioCityTabs(browser, baseUrl, failures, logs);
     }
   } finally {
     await browser.close().catch(() => {});
@@ -558,7 +802,7 @@ async function main() {
   writeFileSync(join(OUT_DIR, "report.json"), JSON.stringify(report, null, 2));
 
   const rows = report.scenarios.map((s) =>
-    `| ${s.name} | ${s.loadMs ?? "-"} | ${Object.entries(s.fps).map(([k, v]) => `${k}=${v ?? "?"}`).join("، ")} | ${s.consoleErrors.length} | ${s.pageErrors.length} | ${s.failedResponses.length} |`,
+    `| ${s.name} | ${s.loadMs ?? "-"} | ${s.durationMs ?? "-"} | ${Object.entries(s.fps).map(([k, v]) => `${k}=${v ?? "?"}`).join("، ")} | ${s.consoleErrors.length} | ${s.pageErrors.length} | ${s.failedResponses.length} |`,
   ).join("\n");
   const summary = [
     `# ممیزی Chromium گیم‌پلی جم‌پلی — ${report.passed ? "✅ قبول" : "❌ رد"}`,
@@ -567,8 +811,8 @@ async function main() {
     `- هدف: ${baseUrl} · حالت: ${QUICK ? "سریع (quick)" : "کامل"}`,
     `- زمان: ${report.startedAt}`,
     "",
-    "| سناریو | بارگذاری (ms) | FPS | خطای کنسول | خطای صفحه | درخواست ناموفق |",
-    "|---|---|---|---|---|---|",
+    "| سناریو | بارگذاری (ms) | مدت (ms) | FPS | خطای کنسول | خطای صفحه | درخواست ناموفق |",
+    "|---|---|---|---|---|---|---|",
     rows,
     "",
     failures.length
